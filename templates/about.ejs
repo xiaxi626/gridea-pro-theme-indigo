@@ -1,0 +1,98 @@
+<%# ============================================
+   about.ejs — 关于页
+   原版对应: page.ejs
+   结构: content-header.page-header + .container.body-wrap > article.page-article.fade > .post-content.page-content + .card.page-about-me.flex-row(含 share-fab)
+   ============================================ %>
+<% var pageTitle = typeof post !== 'undefined' && post ? post.title : '关于'; var hideMenuOnLoad = true; %>
+<!DOCTYPE html>
+<html>
+<head>
+<%- include('partials/head') %>
+</head>
+<body>
+<%- include('partials/header', { activeMenuLink: '/post/about' }) %>
+
+  <header class="content-header page-header">
+    <div class="container fade-scale">
+      <h1 class="title"><%= typeof post !== 'undefined' && post ? post.title : '关于' %></h1>
+      <h5 class="subtitle"><%= site.siteDescription || '' %></h5>
+    </div>
+  </header>
+
+  <div class="container body-wrap">
+    <article class="page-article fade" itemprop="blogPage">
+
+      <% if (typeof post !== 'undefined' && post) { %>
+        <div class="post-content page-content" id="page-content" itemprop="pageContent">
+          <%- post.content %>
+        </div>
+      <% } else { %>
+        <div class="post-content page-content" id="page-content" itemprop="pageContent">
+          <% if (site.customConfig.about) { %><p><%- site.customConfig.about %></p><% } %>
+        </div>
+      <% } %>
+
+      <div class="card page-about-me flex-row">
+        <a href="/" class="avatar waves-effect waves-circle waves-light">
+          <img src="<%= site.avatar || '/media/images/avatar.jpg' %>" alt="avatar">
+        </a>
+        <div class="content flex-col">
+          <p><strong><%= site.customConfig.author || site.siteName || 'Blog' %></strong></p>
+          <% if (site.customConfig.showAboutCardSubtitle && site.customConfig.subtitle) { %>
+          <p><em><%= site.customConfig.subtitle %></em></p>
+          <% } %>
+          <% if (site.customConfig.about) { %>
+          <p><%= site.customConfig.about %></p>
+          <% } %>
+        </div>
+
+        <%# 分享浮钮 — 原版 share-fab.ejs %>
+        <% if (site.customConfig.showShare) { %>
+        <div class="page-share-wrap">
+          <div class="page-share" id="pageShare">
+            <ul class="reset share-icons">
+              <li>
+                <a class="weibo share-sns" target="_blank" href="http://service.weibo.com/share/share.php?url=<%= site.domain %>&title=<%= site.siteName %>" data-title="微博">
+                  <i class="icon icon-weibo"></i>
+                </a>
+              </li>
+              <li>
+                <a class="weixin share-sns wxFab" href="javascript:;" data-title="微信">
+                  <i class="icon icon-weixin"></i>
+                </a>
+              </li>
+              <li>
+                <a class="qq share-sns" target="_blank" href="http://connect.qq.com/widget/shareqq/index.html?url=<%= site.domain %>&title=<%= site.siteName %>" data-title=" QQ">
+                  <i class="icon icon-qq"></i>
+                </a>
+              </li>
+              <li>
+                <a class="facebook share-sns" target="_blank" href="https://www.facebook.com/sharer/sharer.php?u=<%= site.domain %>" data-title=" Facebook">
+                  <i class="icon icon-facebook"></i>
+                </a>
+              </li>
+              <li>
+                <a class="twitter share-sns" target="_blank" href="https://twitter.com/intent/tweet?text=<%= site.siteName %>&url=<%= site.domain %>" data-title=" Twitter">
+                  <i class="icon icon-twitter"></i>
+                </a>
+              </li>
+              <li>
+                <a class="google share-sns" target="_blank" href="https://plus.google.com/share?url=<%= site.domain %>" data-title=" Google+">
+                  <i class="icon icon-google-plus"></i>
+                </a>
+              </li>
+            </ul>
+          </div>
+          <a href="javascript:;" id="shareFab" class="page-share-fab waves-effect waves-circle">
+            <i class="icon icon-share-alt icon-lg"></i>
+          </a>
+        </div>
+        <% } %>
+      </div>
+
+    </article>
+  </div>
+
+<%- include('partials/footer') %>
+</body>
+</html>

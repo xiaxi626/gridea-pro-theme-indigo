@@ -1,0 +1,21 @@
+<% if (commentSetting && commentSetting.showComment) { %>
+<section class="comments" id="comments">
+  <% if (commentSetting.commentPlatform === 'Valine') { %>
+    <%- include('comments/valine') %>
+  <% } else if (commentSetting.commentPlatform === 'Waline') { %>
+    <%- include('comments/waline') %>
+  <% } else if (commentSetting.commentPlatform === 'Twikoo') { %>
+    <%- include('comments/twikoo') %>
+  <% } else if (commentSetting.commentPlatform === 'Gitalk') { %>
+    <%- include('comments/gitalk') %>
+  <% } else if (commentSetting.commentPlatform === 'Giscus') { %>
+    <%- include('comments/giscus') %>
+  <% } else if (commentSetting.commentPlatform === 'Disqus') { %>
+    <%- include('comments/disqus') %>
+  <% } else if (commentSetting.commentPlatform === 'Cusdis') { %>
+    <%- include('comments/cusdis') %>
+  <% } else { %>
+    <p class="comment-message">当前评论平台暂不受主题支持。</p>
+  <% } %>
+</section>
+<% } %>

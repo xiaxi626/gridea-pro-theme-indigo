@@ -1,0 +1,28 @@
+<div id="giscus-container"></div>
+<script>
+(function() {
+  var config = <%- JSON.stringify({ repo: commentSetting.repo || '', repoId: commentSetting.repoId || '', category: commentSetting.category || '', categoryId: commentSetting.categoryId || '', term: post.id || post.fileName || '' }).replace(/</g, '\\u003c') %>;
+  var container = document.getElementById('giscus-container');
+  var fail = function(message) { container.innerHTML = '<p class="comment-message">' + message + '</p>'; };
+  if (!config.repo || !config.repoId || !config.category || !config.categoryId || !config.term) { fail('Giscus 评论配置不完整。'); return; }
+  var script = document.createElement('script');
+  script.src = 'https://giscus.app/client.js';
+  script.async = true;
+  script.crossOrigin = 'anonymous';
+  script.onerror = function() { fail('Giscus 评论资源加载失败。'); };
+  script.setAttribute('data-repo', config.repo);
+  script.setAttribute('data-repo-id', config.repoId);
+  script.setAttribute('data-category', config.category);
+  script.setAttribute('data-category-id', config.categoryId);
+  script.setAttribute('data-mapping', 'specific');
+  script.setAttribute('data-term', config.term);
+  script.setAttribute('data-strict', '1');
+  script.setAttribute('data-reactions-enabled', '1');
+  script.setAttribute('data-emit-metadata', '0');
+  script.setAttribute('data-input-position', 'top');
+  script.setAttribute('data-theme', 'light');
+  script.setAttribute('data-lang', 'zh-CN');
+  script.setAttribute('data-loading', 'lazy');
+  container.appendChild(script);
+})();
+</script>

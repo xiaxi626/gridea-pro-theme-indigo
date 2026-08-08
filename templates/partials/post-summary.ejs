@@ -1,0 +1,72 @@
+<%
+  var _length = 200;
+  var _abstract = String(post.abstract || '');
+  var _content = String(post.content || '');
+  var _source = _abstract || _content;
+  _source = _source.replace(/<(span|div)\b[^>]*class=(['"])[^'"]*\bkatex-error\b[^'"]*\2[^>]*>[\s\S]*?<\/\1>/gi, '');
+  var _formulas = [];
+  var _findSpanEnd = function(html, start) {
+    var tagPattern = /<\/?span\b[^>]*>/gi;
+    var depth = 0;
+    var match;
+    tagPattern.lastIndex = start;
+    while ((match = tagPattern.exec(html))) {
+      if (/^<\/span/i.test(match[0])) {
+        depth -= 1;
+        if (depth === 0) return tagPattern.lastIndex;
+      } else if (!/\/>$/.test(match[0])) {
+        depth += 1;
+      }
+    }
+    return -1;
+  };
+  var _protected = '';
+  var _cursor = 0;
+  var _opening = /<span\b[^>]*class=(['"])[^'"]*\bkatex(?:-display)?\b[^'"]*\1[^>]*>/gi;
+  var _match;
+  while ((_match = _opening.exec(_source))) {
+    _protected += _source.slice(_cursor, _match.index);
+    var _end = _findSpanEnd(_source, _match.index);
+    if (_end < 0) {
+      _protected += _match[0];
+      _cursor = _opening.lastIndex;
+      continue;
+    }
+    var _index = _formulas.push(_source.slice(_match.index, _end)) - 1;
+    _protected += '\uE000' + _index + '\uE001';
+    _cursor = _end;
+    _opening.lastIndex = _end;
+  }
+  _protected += _source.slice(_cursor);
+  var _withoutImages = _protected.replace(/<img\b[^>]*>/gi, '');
+  var _plain = _withoutImages.replace(/<[^>]*>/g, '');
+  var _restore = function(text) {
+    return text.replace(/\uE000(\d+)\uE001/g, function(_, index) {
+      return _formulas[Number(index)] || '';
+    });
+  };
+  var _output = _plain;
+  if (!_abstract) {
+    var _parts = _plain.split(/(\uE000\d+\uE001)/g);
+    var _result = '';
+    var _count = 0;
+    var _truncated = false;
+    for (var _i = 0; _i < _parts.length; _i += 1) {
+      if (/^\uE000\d+\uE001$/.test(_parts[_i])) {
+        _result += _parts[_i];
+        continue;
+      }
+      var _characters = Array.from(_parts[_i]);
+      var _remaining = _length - _count;
+      if (_characters.length > _remaining) {
+        _result += _characters.slice(0, _remaining).join('');
+        _truncated = true;
+        break;
+      }
+      _result += _parts[_i];
+      _count += _characters.length;
+    }
+    _output = _result + (_truncated ? '...' : '');
+  }
+%>
+<%- _restore(_output) %>

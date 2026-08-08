@@ -1,0 +1,24 @@
+<%# ============================================
+   base.ejs — 全局布局骨架
+   从 source layout/layout.ejs 迁移
+   使用 EJS include 组装页面（非模板继承）
+   ============================================ %>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<%- include('partials/head') %>
+</head>
+<body class="<%= typeof bodyClass !== 'undefined' ? bodyClass : '' %>">
+
+  <%# 顶部导航栏 %>
+  <%- include('partials/header', { activeMenuLink: typeof activeMenuLink !== 'undefined' ? activeMenuLink : '' }) %>
+
+  <%# 主内容区 %>
+  <main id="main">
+    <%- body %>
+  </main>
+
+  <%# 页脚 %>
+  <%- include('partials/footer') %>
+</body>
+</html>

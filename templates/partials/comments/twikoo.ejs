@@ -1,0 +1,18 @@
+<div id="tcomment"></div>
+<script>
+(function() {
+  var config = <%- JSON.stringify({ envId: commentSetting.envId || '' }).replace(/</g, '\\u003c') %>;
+  var container = document.getElementById('tcomment');
+  var fail = function(message) { container.innerHTML = '<p class="comment-message">' + message + '</p>'; };
+  if (!config.envId) { fail('Twikoo 评论配置不完整。'); return; }
+  var script = document.createElement('script');
+  script.src = 'https://cdn.jsdelivr.net/npm/twikoo@1.6.44/dist/twikoo.all.min.js';
+  script.async = true;
+  script.onload = function() {
+    try { twikoo.init({ envId: config.envId, el: '#tcomment' }); }
+    catch (error) { fail('Twikoo 评论加载失败。'); }
+  };
+  script.onerror = function() { fail('Twikoo 评论资源加载失败。'); };
+  document.head.appendChild(script);
+})();
+</script>

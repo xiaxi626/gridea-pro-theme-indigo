@@ -1,0 +1,76 @@
+<%# ============================================
+   tags.ejs — 标签汇总页（按标签分组 + 瀑布流）
+   原版对应: tags.ejs (非 is_tag() 分支)
+   结构: content-header.tags-header + .container.body-wrap.fade > .archive-separator + .waterfall > .waterfall-item > article.article-card.archive-article
+   ============================================ %>
+<% var pageTitle = '标签'; %>
+<%# tabs-bar 开关（默认开启）：关闭时不渲染导航条且 header 不加 has-tabs-bar 类（padding-bottom 保持全站统一 48px） %>
+<% var _showTabsBar = String(site.customConfig.showTabsBar) !== 'false'; %>
+<!DOCTYPE html>
+<html>
+<head>
+<%- include('partials/head') %>
+</head>
+<body>
+<%- include('partials/header', { activeMenuLink: '/tags' }) %>
+
+  <header class="content-header tags-header<% if (_showTabsBar) { %> has-tabs-bar<% } %>">
+    <div class="container fade-scale">
+      <h1 class="title">标签</h1>
+      <h5 class="subtitle"><% if (String(site.customConfig.showTagsSubtitle) === 'true') { %><%= tags.length %> 个标签<% } %></h5>
+    </div>
+    <%# 标签导航条（原版 header.ejs → tags-bar.ejs 调用位置：content-header 内、fade-scale 之后） %>
+    <% if (_showTabsBar) { %><%- include('partials/tags-bar', { activeLink: '/tags/' }) %><% } %>
+  </header>
+
+  <div class="container body-wrap fade">
+    <% if (tags && tags.length > 0) { %>
+      <% tags.forEach(function(tag) { %>
+        <% if (tag.count > 0) { %>
+        <h3 class="archive-separator" id="tag-<%= tag.name %>"><%= tag.name %></h3>
+        <div class="waterfall">
+          <% posts.forEach(function(post) { %>
+            <% if (post.tags && post.tags.some(function(t) { return t.name === tag.name; })) { %>
+            <div class="waterfall-item">
+              <article class="article-card archive-article" itemprop="blogPost">
+
+                <div class="post-meta">
+                  <time class="post-time" title="<%= post.date %>" datetime="<%= post.date %>" itemprop="datePublished"><%= post.dateFormat %></time>
+                  <% if (post.categories && post.categories.length > 0) { %>
+                  <%- include('partials/post-category', { categories: post.categories }) %>
+                  <% } %>
+                </div>
+
+                <h3 class="post-title" itemprop="name">
+                  <a class="post-title-link" href="<%= post.link %>" itemprop="url"><%= post.title %></a>
+                </h3>
+
+                <% if (post.tags && post.tags.length > 0) { %>
+                <div class="post-footer">
+                  <ul class="article-tag-list">
+                    <% post.tags.forEach(function(t) { %>
+                    <li class="article-tag-list-item">
+                      <a class="article-tag-list-link" href="<%= t.link %>"><%= t.name %></a>
+                    </li>
+                    <% }); %>
+                  </ul>
+                </div>
+                <% } %>
+
+              </article>
+            </div>
+            <% } %>
+          <% }); %>
+        </div>
+        <% } %>
+      <% }); %>
+    <% } else { %>
+    <div class="tc" style="padding: 60px 0; color: #727272;">
+      <p>暂无标签</p>
+    </div>
+    <% } %>
+  </div>
+
+<%- include('partials/footer') %>
+</body>
+</html>

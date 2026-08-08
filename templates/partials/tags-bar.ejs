@@ -1,0 +1,50 @@
+<%# ============================================
+   tags-bar.ejs — 标签导航条（原版 _partial/tags-bar.ejs 的 type='tags' 分支）
+   原版对应: _partial/tags-bar.ejs + _partial/header.ejs 中的调用
+   使用页面:
+     - tags.ejs（标签索引页）传入 activeLink: '/tags/' → “全部” 高亮
+     - tag.ejs （标签详情页）传入 activeLink: tag.link → 当前标签高亮
+   未移植 categories 分支：Gridea 引擎无全局分类列表（TemplateData 仅注入当前
+   category，分类页 posts 为当前分类分页切片，search.json 亦无分类字段），
+   分类详情页无法忠实渲染全部分类列表，经确认跳过（故 .categories-header 不
+   重新启用 padding-bottom: 0，见 main.css 注释）。
+   依赖: footer.ejs 内联脚本暴露的 BLOG.tabBar()（expand 展开/收起切换）
+   ============================================ %>
+<%
+  // 链接归一化（去尾部斜杠），用于 active 态比较
+  var _norm = function (s) { return String(s || '').replace(/\/+$/, ''); };
+  var _active = _norm(typeof activeLink !== 'undefined' ? activeLink : '');
+
+  // 原版: 只展示有文章的条目（o.posts.length > 0）→ Gridea: tag.count > 0
+  var _options = [];
+  (typeof tags !== 'undefined' && tags ? tags : []).forEach(function (t) {
+    if (t.count > 0) { _options.push(t); }
+  });
+
+  // 当前激活项下标（无匹配为 -1，对应原版 _.findIndex 找不到返回 -1）
+  var _index = -1;
+  _options.forEach(function (t, i) {
+    if (_norm(t.link) === _active) { _index = i; }
+  });
+
+  // 原版排序算法：激活项的前一位移到行首（“全部”固定 order:-1 恒在最前），
+  // 通过 flexbox order 实现，DOM 顺序不变
+  var _len = _options.length;
+  var _orderOf = function (i) {
+    if (_index <= 1) { return i; }
+    if (i < _index - 1) { return _len - (_index - 1) + i; }
+    return i - (_index - 1);
+  };
+%>
+<div class="tabs-bar container">
+  <nav class="tags-list">
+    <a href="/tags/" style="-webkit-order:-1;order:-1" class="tags-list-item waves-effect waves-button waves-light<% if (_active === '/tags') { %> active<% } %>">全部</a>
+    <% _options.forEach(function (t, i) { %>
+    <a href="<%= t.link %>" style="-webkit-order:<%= _orderOf(i) %>;order:<%= _orderOf(i) %>" class="tags-list-item waves-effect waves-button waves-light<% if (_norm(t.link) === _active) { %> active<% } %>"><%= t.name %></a>
+    <% }); %>
+  </nav>
+  <!-- PC show more（原版结构，移动端由 CSS 隐藏） -->
+  <div class="tags-list-more">
+    <a href="javascript:;" onclick="BLOG.tabBar(this)" class="action tags-list-item waves-effect waves-circle waves-light"><i class="icon icon-ellipsis-h"></i></a>
+  </div>
+</div>

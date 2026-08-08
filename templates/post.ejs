@@ -1,0 +1,229 @@
+<%# ============================================
+   post.ejs — 文章详情页
+   原版对应: post.ejs + _partial/post.ejs + _partial/post/toc.ejs + _partial/post/nav.ejs
+   结构: content-header.post-header + .container.body-wrap > (.post-widget +) article.post-article.fade > .post-card + nav.post-nav
+   ============================================ %>
+<% var pageTitle = post.title; var hideMenuOnLoad = true; %>
+<!DOCTYPE html>
+<html>
+<head>
+<%- include('partials/head') %>
+</head>
+<body>
+<%- include('partials/header', { activeMenuLink: post.link }) %>
+
+  <%# content-header（#main 的直接子元素） %>
+  <header class="content-header post-header">
+    <div class="container fade-scale">
+      <h1 class="title"><%= post.title %></h1>
+      <h5 class="subtitle">
+        <time datetime="<%= post.date %>" itemprop="datePublished"><%= post.dateFormat %></time>
+      </h5>
+    </div>
+  </header>
+
+  <div class="container body-wrap">
+
+    <%# TOC 侧栏（在 .post-article 外部，CSS 用 + 兄弟选择器） %>
+    <%# 原版使用 Hexo toc() helper 服务端生成，Gridea Pro 无此 helper %>
+    <%# 改为客户端 JS 从 #post-content 的 h1-h6 自动生成，使用原版类名结构 %>
+    <% if (site.customConfig.showToc !== false) { %>
+    <aside class="post-widget">
+      <nav class="post-toc-wrap post-toc-shrink" id="post-toc">
+        <h4>TOC</h4>
+        <ol class="post-toc"></ol>
+      </nav>
+    </aside>
+    <% } %>
+
+    <article class="post-article fade" itemprop="blogPost">
+
+      <div class="post-card">
+        <h1 class="post-card-title"><%= post.title %></h1>
+
+        <div class="post-meta">
+          <time class="post-time" title="<%= post.date %>" datetime="<%= post.date %>" itemprop="datePublished"><%= post.dateFormat %></time>
+          <% if (post.categories && post.categories.length > 0) { %>
+          <%- include('partials/post-category', { categories: post.categories }) %>
+          <% } %>
+          <% if (site.customConfig.showVisitCounter) { %>
+          <span id="busuanzi_container_page_pv" title="文章总阅读量" style="display:none">
+            <i class="icon icon-eye icon-pr"></i><span id="busuanzi_value_page_pv"></span>
+          </span>
+          <% } %>
+        </div>
+
+        <div class="post-content" id="post-content" itemprop="postContent">
+          <%- post.content %>
+        </div>
+
+        <%# 版权声明 — 原版 copyright.ejs + updated.ejs %>
+        <%# 结构: blockquote.post-copyright > .content (更新时间+声明文字) + footer (作者头像+名称) %>
+        <%# Gridea Pro 字段: post.updatedAt（对应原版 Hexo 的 post.updated） %>
+        <% if (site.customConfig.showCopyright !== false) { %>
+        <% var _updatedDate = post.updatedAt || post.updated || post.updateDate; %>
+        <% var _updatedDateFormat = post.updatedAtFormat || post.updatedFormat || post.updateDateFormat || _updatedDate; %>
+        <blockquote class="post-copyright">
+          <% if (site.customConfig.postMessage || site.customConfig.showLastUpdated) { %>
+          <div class="content">
+            <% if (site.customConfig.showLastUpdated) { %>
+            <span class="post-time">
+              Last updated: <time datetime="<%= _updatedDate || post.date %>" itemprop="dateUpdated"><%= _updatedDateFormat || post.dateFormat || post.date %></time>
+            </span><br>
+            <% } %>
+            <% if (site.customConfig.postMessage) { %>
+            <%- site.customConfig.postMessage %>
+            <% } %>
+          </div>
+          <% } %>
+          <footer>
+            <a href="<%= site.domain || '/' %>">
+              <img src="<%= site.customConfig.avatar || '/media/images/avatar.jpg' %>" alt="<%= site.customConfig.author || (typeof themeConfig !== 'undefined' && themeConfig.siteName) || '' %>">
+              <%= site.customConfig.author || (typeof themeConfig !== 'undefined' && themeConfig.siteName) || '' %>
+            </a>
+          </footer>
+        </blockquote>
+        <% } %>
+
+        <%# 打赏按钮 — 原版 reward-btn.ejs %>
+        <% if (site.customConfig.showReward) { %>
+        <div class="page-reward">
+          <a id="rewardBtn" href="javascript:;" class="page-reward-btn waves-effect waves-circle waves-light">赏</a>
+        </div>
+        <% } %>
+
+        <%# post-footer: 标签 + 分享浮钮 %>
+        <% if ((post.tags && post.tags.length > 0) || site.customConfig.showShare) { %>
+        <div class="post-footer">
+          <% if (post.tags && post.tags.length > 0) { %>
+          <ul class="article-tag-list">
+            <% post.tags.forEach(function(tag) { %>
+            <li class="article-tag-list-item">
+              <a class="article-tag-list-link" href="<%= tag.link %>"><%= tag.name %></a>
+            </li>
+            <% }); %>
+          </ul>
+          <% } %>
+
+          <%# 分享浮钮 — 原版 share-fab.ejs + share.ejs %>
+          <% if (site.customConfig.showShare) { %>
+          <div class="page-share-wrap">
+            <div class="page-share" id="pageShare">
+              <ul class="reset share-icons">
+                <li>
+                  <a class="weibo share-sns" target="_blank" href="http://service.weibo.com/share/share.php?url=<%= post.link %>&title=《<%= post.title %>》" data-title="微博">
+                    <i class="icon icon-weibo"></i>
+                  </a>
+                </li>
+                <li>
+                  <a class="weixin share-sns wxFab" href="javascript:;" data-title="微信">
+                    <i class="icon icon-weixin"></i>
+                  </a>
+                </li>
+                <li>
+                  <a class="qq share-sns" target="_blank" href="http://connect.qq.com/widget/shareqq/index.html?url=<%= post.link %>&title=<%= post.title %>" data-title=" QQ">
+                    <i class="icon icon-qq"></i>
+                  </a>
+                </li>
+                <li>
+                  <a class="facebook share-sns" target="_blank" href="https://www.facebook.com/sharer/sharer.php?u=<%= post.link %>" data-title=" Facebook">
+                    <i class="icon icon-facebook"></i>
+                  </a>
+                </li>
+                <li>
+                  <a class="twitter share-sns" target="_blank" href="https://twitter.com/intent/tweet?text=<%= post.title %>&url=<%= post.link %>" data-title=" Twitter">
+                    <i class="icon icon-twitter"></i>
+                  </a>
+                </li>
+                <li>
+                  <a class="google share-sns" target="_blank" href="https://plus.google.com/share?url=<%= post.link %>" data-title=" Google+">
+                    <i class="icon icon-google-plus"></i>
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <a href="javascript:;" id="shareFab" class="page-share-fab waves-effect waves-circle">
+              <i class="icon icon-share-alt icon-lg"></i>
+            </a>
+          </div>
+          <% } %>
+
+        </div>
+        <% } %>
+
+      </div>
+
+      <%# 文章导航 — 使用 flex 布局 %>
+      <% if (post.prevPost || post.nextPost) { %>
+      <nav class="post-nav flex-row flex-justify-between<% if (!post.prevPost) { %> flex-row-reverse<% } %>">
+        <% if (post.prevPost) { %>
+        <div class="waves-block waves-effect prev">
+          <a href="<%= post.prevPost.link %>" id="post-prev" class="post-nav-link">
+            <div class="tips"><i class="icon icon-angle-left icon-lg icon-pr"></i> 上一篇</div>
+            <h4 class="title"><%= post.prevPost.title %></h4>
+          </a>
+        </div>
+        <% } %>
+
+        <% if (post.nextPost) { %>
+        <div class="waves-block waves-effect next">
+          <a href="<%= post.nextPost.link %>" id="post-next" class="post-nav-link">
+            <div class="tips">下一篇 <i class="icon icon-angle-right icon-lg icon-pl"></i></div>
+            <h4 class="title"><%= post.nextPost.title %></h4>
+          </a>
+        </div>
+        <% } %>
+      </nav>
+      <% } %>
+
+      <%- include('partials/comments') %>
+
+    </article>
+
+    <%# 打赏弹窗 — 原版 reward.ejs，在 article 外部 %>
+    <% if (site.customConfig.showReward) { %>
+    <div id="reward" class="page-modal reward-lay">
+      <a class="close" href="javascript:;"><i class="icon icon-close"></i></a>
+      <h3 class="reward-title">
+        <i class="icon icon-quote-left"></i>
+        <%= site.customConfig.rewardTitle || '谢谢大爷~' %>
+        <i class="icon icon-quote-right"></i>
+      </h3>
+      <div class="reward-content">
+        <%
+          // 三保险 fallback：
+          // 1) Gridea Pro 站点已保存配置会覆盖主题 config.json 的默认值（此时为空字符串 ""），
+          //    单靠 || 在配置为空字符串 "" 时是能 fallback 的，但 .trim() 再判断更稳
+          // 2) 兼容 Gridea Pro 把 toggle 配置存为 "false" 字符串的行为（其他字段通用模式）
+          function _rewardImg(path, fallback) {
+            if (!path) return fallback;
+            if (typeof path === 'string' && path.trim() === '') return fallback;
+            if (typeof path === 'string' && /^["']?\s*["']?$/.test(path)) return fallback;
+            return path;
+          }
+          var wechat = _rewardImg(site.customConfig.rewardWechat, '/media/images/wechat.jpg');
+          var alipay = _rewardImg(site.customConfig.rewardAlipay, '/media/images/alipay.jpg');
+        %>
+        <div class="reward-code">
+          <img id="rewardCode" src="<%= wechat || alipay %>" alt="打赏二维码">
+        </div>
+        <% if (wechat && alipay) { %>
+        <label class="reward-toggle">
+          <input id="rewardToggle" type="checkbox" class="reward-toggle-check"
+            data-wechat="<%= wechat %>" data-alipay="<%= alipay %>">
+          <div class="reward-toggle-ctrol">
+            <span class="reward-toggle-item wechat">微信</span>
+            <span class="reward-toggle-label"></span>
+            <span class="reward-toggle-item alipay">支付宝</span>
+          </div>
+        </label>
+        <% } %>
+      </div>
+    </div>
+    <% } %>
+
+  </div>
+
+<%- include('partials/footer') %>
+</body>
+</html>

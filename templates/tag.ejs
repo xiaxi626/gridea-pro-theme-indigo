@@ -1,0 +1,84 @@
+<%# ============================================
+   tag.ejs — 单标签页（该标签下的文章列表）
+   原版对应: tag.ejs → tags.ejs (is_tag() 分支) + _partial/archive.ejs
+   结构: content-header + .container.body-wrap.fade > .waterfall > .waterfall-item > article.article-card.archive-article
+   ============================================ %>
+<% var pageTitle = '标签: ' + tag.name; %>
+<%# tabs-bar 开关（默认开启）：关闭时不渲染导航条且 header 不加 has-tabs-bar 类（padding-bottom 保持全站统一 48px） %>
+<% var _showTabsBar = String(site.customConfig.showTabsBar) !== 'false'; %>
+<!DOCTYPE html>
+<html>
+<head>
+<%- include('partials/head') %>
+</head>
+<body>
+<%- include('partials/header', { activeMenuLink: '/tags' }) %>
+
+  <header class="content-header tags-header<% if (_showTabsBar) { %> has-tabs-bar<% } %>">
+    <div class="container fade-scale">
+      <h1 class="title"><%= tag.name %></h1>
+      <h5 class="subtitle"><% if (String(site.customConfig.showTagSubtitle) === 'true') { %><%= tag.count %> 篇文章<% } %></h5>
+    </div>
+    <%# 标签导航条（原版 header.ejs → tags-bar.ejs 调用位置：content-header 内、fade-scale 之后） %>
+    <% if (_showTabsBar) { %><%- include('partials/tags-bar', { activeLink: tag.link }) %><% } %>
+  </header>
+
+  <div class="container body-wrap fade">
+    <% if (posts.length > 0) { %>
+    <div class="waterfall">
+      <% posts.forEach(function(post) { %>
+      <div class="waterfall-item">
+        <article class="article-card archive-article" itemprop="blogPost">
+
+          <div class="post-meta">
+            <time class="post-time" title="<%= post.date %>" datetime="<%= post.date %>" itemprop="datePublished"><%= post.dateFormat %></time>
+            <% if (post.categories && post.categories.length > 0) { %>
+            <%- include('partials/post-category', { categories: post.categories }) %>
+            <% } %>
+          </div>
+
+          <h3 class="post-title" itemprop="name">
+            <a class="post-title-link" href="<%= post.link %>" itemprop="url"><%= post.title %></a>
+          </h3>
+
+          <% if (post.tags && post.tags.length > 0) { %>
+          <div class="post-footer">
+            <ul class="article-tag-list">
+              <% post.tags.forEach(function(t) { %>
+              <li class="article-tag-list-item">
+                <a class="article-tag-list-link" href="<%= t.link %>"><%= t.name %></a>
+              </li>
+              <% }); %>
+            </ul>
+          </div>
+          <% } %>
+
+        </article>
+      </div>
+      <% }); %>
+    </div>
+
+    <%# 分页（原版 paginator.ejs 结构） %>
+    <%
+      const paginator = {
+        baseUrl: tag.link,
+        current: pagination.currentPage || pagination.current,
+        totalPages: pagination.totalPages,
+        prevUrl: pagination.hasPrev ? (pagination.prevURL || null) : null,
+        nextUrl: pagination.hasNext ? (pagination.nextURL || null) : null
+      };
+      const totalPages = paginator.totalPages;
+      if (totalPages > 1) {
+    %>
+      <%- include('partials/paginator', { paginator: paginator }) %>
+    <% } %>
+    <% } else { %>
+    <div class="tc" style="padding: 60px 0; color: #727272;">
+      <p>该标签下暂无文章</p>
+    </div>
+    <% } %>
+  </div>
+
+<%- include('partials/footer') %>
+</body>
+</html>

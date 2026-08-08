@@ -1,0 +1,22 @@
+<div id="cusdis_thread"></div>
+<script>
+(function() {
+  var config = <%- JSON.stringify({ appId: commentSetting.appId || '', host: commentSetting.host || '', pageId: post.id || post.fileName || '', pageUrl: post.link || '', pageTitle: post.title || '' }).replace(/</g, '\\u003c') %>;
+  var container = document.getElementById('cusdis_thread');
+  var fail = function(message) { container.innerHTML = '<p class="comment-message">' + message + '</p>'; };
+  var host;
+  try { host = new URL(config.host); } catch (error) { fail('Cusdis 评论地址无效。'); return; }
+  if (!config.appId || !config.pageId || host.protocol !== 'https:') { fail('Cusdis 评论配置不完整。'); return; }
+  container.setAttribute('data-host', host.origin);
+  container.setAttribute('data-app-id', config.appId);
+  container.setAttribute('data-page-id', config.pageId);
+  container.setAttribute('data-page-url', config.pageUrl);
+  container.setAttribute('data-page-title', config.pageTitle);
+  var script = document.createElement('script');
+  script.src = host.origin + '/js/cusdis.es.js';
+  script.async = true;
+  script.defer = true;
+  script.onerror = function() { fail('Cusdis 评论资源加载失败。'); };
+  document.body.appendChild(script);
+})();
+</script>

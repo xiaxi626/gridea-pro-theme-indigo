@@ -1,0 +1,427 @@
+{
+  "name": "indigo",
+  "version": "1.0.0",
+  "engine": "ejs",
+  "templateEngine": "ejs",
+  "author": "hexo-theme-indigo 迁移",
+  "description": "基于 Hexo 主题 indigo 迁移的 Material Design 风格博客主题",
+  "repository": "",
+  "customConfig": [
+    {
+      "name": "siteName",
+      "label": "站点名称",
+      "group": "基础设置",
+      "type": "input",
+      "value": "Gridea Blog",
+      "note": "浏览器标签栏标题 + SEO 元数据。优先级：本项 > Gridea Pro 内置站点名。不影响首页 content-header 大标题"
+    },
+    {
+      "name": "indexTitle",
+      "label": "首页主标题",
+      "group": "基础设置",
+      "type": "input",
+      "value": "Hexo",
+      "note": "首页 content-header 大标题（index.ejs h1.title）。留空则回退到「站点名称」"
+    },
+    {
+      "name": "indexSubtitle",
+      "label": "首页副标题",
+      "group": "基础设置",
+      "type": "input",
+      "value": "",
+      "note": "首页 content-header 副标题（index.ejs h5.subtitle）。留空则不显示"
+    },
+    {
+      "name": "showIndexSubtitle",
+      "label": "显示首页副标题",
+      "group": "基础设置",
+      "type": "toggle",
+      "value": true,
+      "note": "关闭后首页 h5.subtitle 不渲染"
+    },
+    {
+      "name": "subtitle",
+      "label": "关于页卡片副标题",
+      "group": "基础设置",
+      "type": "input",
+      "value": "",
+      "note": "about.ejs card 第二行斜体文字。留空则不显示"
+    },
+    {
+      "name": "showAboutCardSubtitle",
+      "label": "显示关于页卡片副标题",
+      "group": "基础设置",
+      "type": "toggle",
+      "value": true,
+      "note": "关闭后 about.ejs card 第二行不渲染"
+    },
+    {
+      "name": "author",
+      "label": "作者名",
+      "group": "基础设置",
+      "type": "input",
+      "value": "飞爱碧玉",
+      "note": "用于两处：① header.ejs introduce 区域第一行（nickname）② about.ejs card 第一行（粗体）"
+    },
+    {
+      "name": "authorIntroduce",
+      "label": "作者介绍",
+      "group": "基础设置",
+      "type": "input",
+      "value": "",
+      "note": "用于 header.ejs introduce 区域第二行（介绍文字）"
+    },
+    {
+      "name": "showAuthorIntroduce",
+      "label": "显示作者介绍",
+      "group": "基础设置",
+      "type": "toggle",
+      "value": true,
+      "note": "是否在 header.ejs introduce 区域显示作者介绍文字"
+    },
+    {
+      "name": "email",
+      "label": "邮箱",
+      "group": "基础设置",
+      "type": "input",
+      "value": "1220966821@qq.com",
+      "note": "用于 header.ejs introduce 区域第三行（mailto 链接）。若留空且 authorIntroduce 为合法邮箱格式，则自动识别"
+    },
+    {
+      "name": "about",
+      "label": "关于文字",
+      "group": "基础设置",
+      "type": "textarea",
+      "value": "",
+      "note": "用于两处：① about.ejs card 第三行 ② about.ejs 无 post 数据时的 page-content 区域"
+    },
+    {
+      "name": "avatar",
+      "label": "头像",
+      "group": "基础设置",
+      "type": "picture-upload",
+      "value": "/media/images/avatar.jpg",
+      "note": "博主头像图片，用于 header.ejs brand-wrap 和 about.ejs card"
+    },
+    {
+      "name": "sinceYear",
+      "label": "建站年份",
+      "group": "基础设置",
+      "type": "input",
+      "value": "",
+      "note": "用于 footer.ejs 版权起始年份（格式：2015 - 2026）"
+    },
+    {
+      "name": "icpLicense",
+      "label": "ICP 备案号",
+      "group": "基础设置",
+      "type": "input",
+      "value": "",
+      "note": "用于 footer.ejs 底部备案号显示"
+    },
+    {
+      "name": "brandImage",
+      "label": "背景图",
+      "group": "样式",
+      "type": "picture-upload",
+      "value": "/media/images/brand.jpg",
+      "note": "用于 header.ejs brand-wrap 区域背景图。默认使用主题自带 brand.jpg；模板层另有兜底（header.ejs），已保存空值时页面仍显示默认图"
+    },
+    {
+      "name": "brand",
+      "label": "侧栏背景",
+      "group": "样式",
+      "type": "picture-upload",
+      "value": "/media/images/brand.jpg",
+      "note": "同「背景图」，brandImage 的别名（向后兼容），模板取值时 brand 优先于 brandImage"
+    },
+    {
+      "name": "primaryColor",
+      "label": "主色调",
+      "group": "样式",
+      "type": "input",
+      "value": "#3f51b5",
+      "note": "主题主色，用于 head.ejs meta theme-color（默认 Indigo #3f51b5）"
+    },
+    {
+      "name": "accentColor",
+      "label": "强调色",
+      "group": "样式",
+      "type": "input",
+      "value": "#ff4081",
+      "note": "强调色（默认 Pink #ff4081）"
+    },
+    {
+      "name": "showSearch",
+      "label": "显示搜索",
+      "group": "功能",
+      "type": "toggle",
+      "value": false,
+      "note": "是否启用搜索功能。开启后在 header.ejs top-header 显示搜索按钮，footer.ejs 渲染搜索面板并加载 /api/search.json"
+    },
+    {
+      "name": "searchPlaceholder",
+      "label": "搜索提示词",
+      "group": "功能",
+      "type": "input",
+      "value": "输入关键字搜索",
+      "note": "搜索框占位提示文字，用于 header.ejs #key input"
+    },
+    {
+      "name": "showShare",
+      "label": "显示分享",
+      "group": "功能",
+      "type": "toggle",
+      "value": false,
+      "note": "是否显示分享按钮。用于 header.ejs top-header 分享图标、post.ejs + about.ejs share-fab 浮钮、footer.ejs 全局分享面板"
+    },
+    {
+      "name": "dynamicTitle",
+      "label": "动态标题",
+      "group": "功能",
+      "type": "toggle",
+      "value": false,
+      "note": "离开网页时动态改变标题文字，用于 footer.ejs 动态标题脚本"
+    },
+    {
+      "name": "dynamicTitleLeave",
+      "label": "离开标题",
+      "group": "功能",
+      "type": "input",
+      "value": "死鬼去哪里了！",
+      "note": "用户离开网页时的标题文字，用于 footer.ejs visibilitychange 事件"
+    },
+    {
+      "name": "dynamicTitleNormal",
+      "label": "回来标题",
+      "group": "功能",
+      "type": "input",
+      "value": "(つェ⊂)咦!又好了!",
+      "note": "用户回到网页时的标题文字，用于 footer.ejs visibilitychange 事件"
+    },
+    {
+      "name": "excerptLink",
+      "label": "阅读全文",
+      "group": "文章",
+      "type": "input",
+      "value": "阅读全文",
+      "note": "文章摘要后「阅读全文」链接文字，用于 index.ejs 文章列表"
+    },
+    {
+      "name": "showToc",
+      "label": "显示目录",
+      "group": "文章",
+      "type": "toggle",
+      "value": true,
+      "note": "文章页是否显示右侧目录，用于 post.ejs"
+    },
+    {
+      "name": "showReward",
+      "label": "显示打赏",
+      "group": "文章",
+      "type": "toggle",
+      "value": false,
+      "note": "文章页是否显示打赏按钮，用于 post.ejs"
+    },
+    {
+      "name": "rewardTitle",
+      "label": "打赏标题",
+      "group": "文章",
+      "type": "input",
+      "value": "谢谢大爷~",
+      "note": "打赏弹窗标题文字，用于 post.ejs"
+    },
+    {
+      "name": "rewardWechat",
+      "label": "微信收款码",
+      "group": "文章",
+      "type": "picture-upload",
+      "value": "/media/images/wechat.jpg",
+      "note": "微信收款二维码图片，用于 post.ejs #rewardCode"
+    },
+    {
+      "name": "rewardAlipay",
+      "label": "支付宝收款码",
+      "group": "文章",
+      "type": "picture-upload",
+      "value": "/media/images/alipay.jpg",
+      "note": "支付宝收款二维码图片，用于 post.ejs #rewardCode"
+    },
+    {
+      "name": "showCopyright",
+      "label": "显示版权",
+      "group": "文章",
+      "type": "toggle",
+      "value": true,
+      "note": "文章页是否显示版权声明，用于 post.ejs"
+    },
+    {
+      "name": "postMessage",
+      "label": "版权声明",
+      "group": "文章",
+      "type": "textarea",
+      "value": "",
+      "note": "文章版权声明自定义文字（留空则只显示作者信息），用于 post.ejs"
+    },
+    {
+      "name": "showLastUpdated",
+      "label": "显示最后更新",
+      "group": "文章",
+      "type": "toggle",
+      "value": false,
+      "note": "文章页是否显示最后更新时间，用于 post.ejs content-header"
+    },
+    {
+      "name": "mathjax",
+      "label": "数学公式",
+      "group": "文章",
+      "type": "toggle",
+      "value": false,
+      "note": "是否启用 MathJax 数学公式渲染，用于 footer.ejs 底部脚本"
+    },
+    {
+      "name": "enableLightbox",
+      "label": "启用灯箱",
+      "group": "文章",
+      "type": "toggle",
+      "value": true,
+      "note": "点击文章图片弹出灯箱"
+    },
+    {
+      "name": "showVisitCounter",
+      "label": "显示访问量",
+      "group": "统计",
+      "type": "toggle",
+      "value": false,
+      "note": "是否显示 busuanzi 访问量统计，用于 footer.ejs top 区域"
+    },
+    {
+      "name": "visitUvText",
+      "label": "访客数标签",
+      "group": "统计",
+      "type": "input",
+      "value": "访客数",
+      "note": "访客数统计前的文字，用于 footer.ejs（对应原版 theme.visit_counter.site_uv）"
+    },
+    {
+      "name": "visitUvUnit",
+      "label": "访客数单位",
+      "group": "统计",
+      "type": "input",
+      "value": "人",
+      "note": "访客数统计后的单位文字，用于 footer.ejs"
+    },
+    {
+      "name": "visitPvText",
+      "label": "访问量标签",
+      "group": "统计",
+      "type": "input",
+      "value": "总访问量",
+      "note": "访问量统计前的文字，用于 footer.ejs（对应原版 theme.visit_counter.site_pv）"
+    },
+    {
+      "name": "visitPvUnit",
+      "label": "访问量单位",
+      "group": "统计",
+      "type": "input",
+      "value": "次",
+      "note": "访问量统计后的单位文字，用于 footer.ejs"
+    },
+    {
+      "name": "footerLicense",
+      "label": "版权声明",
+      "group": "统计",
+      "type": "textarea",
+      "value": "博客内容遵循 <a rel=\"license\" href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh\">知识共享 署名 - 非商业性 - 相同方式共享 4.0 国际协议</a>",
+      "note": "footer top 区域的版权声明文字（支持 HTML 链接），用于 footer.ejs"
+    },
+    {
+      "name": "gaCode",
+      "label": "Google Analytics",
+      "group": "统计",
+      "type": "input",
+      "value": "",
+      "note": "Google Analytics 跟踪 ID"
+    },
+    {
+      "name": "baiduTongji",
+      "label": "百度统计",
+      "group": "统计",
+      "type": "input",
+      "value": "",
+      "note": "百度统计代码"
+    },
+    {
+      "name": "hideMenu",
+      "label": "隐藏侧栏",
+      "group": "布局",
+      "type": "toggle",
+      "value": false,
+      "note": "文章页和关于页是否默认隐藏侧边栏菜单，用于 header.ejs"
+    },
+    {
+      "name": "showTagSubtitle",
+      "label": "显示标签详情页副标题",
+      "group": "布局",
+      "type": "toggle",
+      "value": false,
+      "note": "标签详情页（tag.ejs）content-header 副标题（显示「N 篇文章」统计）。默认关闭以保持全站 content-header 高度统一"
+    },
+    {
+      "name": "showTagsSubtitle",
+      "label": "显示标签页副标题",
+      "group": "布局",
+      "type": "toggle",
+      "value": false,
+      "note": "标签汇总页（tags.ejs）content-header 副标题（显示「N 个标签」统计）。默认关闭以保持全站 content-header 高度统一"
+    },
+    {
+      "name": "showTabsBar",
+      "label": "显示标签导航条",
+      "group": "布局",
+      "type": "toggle",
+      "value": true,
+      "note": "标签页（tags.ejs）和标签详情页（tag.ejs）content-header 底部的 tabs-bar 标签导航条（原版功能）。开启时 .tags-header 启用 padding-bottom: 0 由导航条承担底部留白；关闭时不渲染导航条且保持全站统一 48px padding。分类详情页无此功能、不受影响"
+    },
+    {
+      "name": "showCategorySubtitle",
+      "label": "显示分类详情页副标题",
+      "group": "布局",
+      "type": "toggle",
+      "value": false,
+      "note": "分类详情页（category.ejs）content-header 副标题（显示「N 篇文章」统计）。默认关闭以保持全站 content-header 高度统一"
+    },
+    {
+      "name": "showArchivesSubtitle",
+      "label": "显示归档页副标题",
+      "group": "布局",
+      "type": "toggle",
+      "value": false,
+      "note": "归档页（archives.ejs）content-header 副标题（显示「N 篇文章」统计）。默认关闭以保持全站 content-header 高度统一"
+    },
+    {
+      "name": "disqusShortname",
+      "label": "Disqus Shortname",
+      "group": "评论",
+      "type": "input",
+      "value": "",
+      "note": "Disqus 评论短名称"
+    },
+    {
+      "name": "customCSS",
+      "label": "自定义 CSS",
+      "group": "高级",
+      "type": "textarea",
+      "value": "",
+      "note": "自定义 CSS 样式代码，用于 footer.ejs"
+    },
+    {
+      "name": "customJS",
+      "label": "自定义 JS",
+      "group": "高级",
+      "type": "textarea",
+      "value": "",
+      "note": "自定义 JavaScript 代码，用于 footer.ejs"
+    }
+  ]
+}

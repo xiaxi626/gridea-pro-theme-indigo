@@ -1,0 +1,80 @@
+<%# 分页组件 — 严格按照原版 paginator.ejs 的 HTML 结构与 JS 逻辑实现。
+   入参: paginator = {
+     baseUrl: string,           列表基础路径（如 '/', '/categories/', '/tags/'）
+     current: number,           当前页码
+     totalPages: number,        总页数
+     prevUrl: string|null,      上一页 URL（无则 null）
+     nextUrl: string|null,      下一页 URL（无则 null）
+     endSize?: number,          首尾保留页数（默认 1）
+     midSize?: number,          当前页两侧保留页数（默认 1）
+   }
+%>
+<%
+  if (typeof paginator === 'undefined' || !paginator || paginator.totalPages <= 1) return;
+  const endSize = paginator.endSize || 1;
+  const midSize = paginator.midSize || 1;
+  const current = paginator.current;
+  const totalPages = paginator.totalPages;
+  const baseUrl = paginator.baseUrl || '';
+  // Strip /page/N suffix so we always construct clean page URLs from the base path.
+  // Gridea may include /page/N in pagination.baseUrl when on non-first pages.
+  const cleanBaseUrl = baseUrl.replace(/\/page\/\d+\/?$/, '/').replace(/\/$/, '');
+  const pageUrl = (p) => {
+    if (p === 1) return cleanBaseUrl ? cleanBaseUrl + '/' : '/';
+    return cleanBaseUrl + '/page/' + p + '/';
+  };
+  const pages = [];
+  const startPages = [];
+  const endPages = [];
+  let i;
+  for (i = 1; i <= endSize; i++) startPages.push(i);
+  for (i = totalPages - endSize + 1; i <= totalPages; i++) endPages.push(i);
+  for (i = current - midSize; i <= current + midSize; i++) {
+    if (i < 1 || i > totalPages) continue;
+    if (startPages.indexOf(i) !== -1 || endPages.indexOf(i) !== -1) continue;
+    pages.push(i);
+  }
+%>
+<nav id="page-nav">
+  <div class="inner">
+    <% if (paginator.prevUrl) { %>
+    <a class="extend prev" rel="prev" href="<%= paginator.prevUrl %>">上一页</a>
+    <% } %>
+    <% if (startPages.length > 0) { %>
+      <% for (let k = 0; k < startPages.length; k++) { const p = startPages[k]; %>
+        <% if (p === current) { %>
+    <span class="current"><%= p %></span>
+        <% } else { %>
+    <a class="page-number" href="<%= pageUrl(p) %>"><%= p %></a>
+        <% } %>
+      <% } %>
+    <% } %>
+    <% if (startPages.length > 0 && pages.length > 0 && pages[0] > startPages[startPages.length - 1] + 1) { %>
+    <span class="space">&hellip;</span>
+    <% } %>
+    <% if (pages.length > 0) { %>
+      <% for (let k = 0; k < pages.length; k++) { const p = pages[k]; %>
+        <% if (p === current) { %>
+    <span class="current"><%= p %></span>
+        <% } else { %>
+    <a class="page-number" href="<%= pageUrl(p) %>"><%= p %></a>
+        <% } %>
+      <% } %>
+    <% } %>
+    <% if (pages.length > 0 && endPages.length > 0 && endPages[0] > pages[pages.length - 1] + 1) { %>
+    <span class="space">&hellip;</span>
+    <% } %>
+    <% if (endPages.length > 0) { %>
+      <% for (let k = 0; k < endPages.length; k++) { const p = endPages[k]; %>
+        <% if (p === current) { %>
+    <span class="current"><%= p %></span>
+        <% } else { %>
+    <a class="page-number" href="<%= pageUrl(p) %>"><%= p %></a>
+        <% } %>
+      <% } %>
+    <% } %>
+    <% if (paginator.nextUrl) { %>
+    <a class="extend next" rel="next" href="<%= paginator.nextUrl %>">下一页</a>
+    <% } %>
+  </div>
+</nav>

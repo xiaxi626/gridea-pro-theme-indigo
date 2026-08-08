@@ -1,0 +1,18 @@
+<div id="vcomments" class="vcomment"></div>
+<script>
+(function() {
+  var config = <%- JSON.stringify({ appId: commentSetting.appId || '', appKey: commentSetting.appKey || '', serverURLs: commentSetting.serverURLs || '', path: post.id || post.link || '' }).replace(/</g, '\\u003c') %>;
+  var container = document.getElementById('vcomments');
+  var fail = function(message) { container.innerHTML = '<p class="comment-message">' + message + '</p>'; };
+  if (!config.appId || !config.appKey) { fail('Valine 评论配置不完整。'); return; }
+  var script = document.createElement('script');
+  script.src = 'https://cdn.jsdelivr.net/npm/valine@1.5.1/dist/Valine.min.js';
+  script.async = true;
+  script.onload = function() {
+    try { new Valine({ el: '#vcomments', appId: config.appId, appKey: config.appKey, serverURLs: config.serverURLs || undefined, path: config.path }); }
+    catch (error) { fail('Valine 评论加载失败。'); }
+  };
+  script.onerror = function() { fail('Valine 评论资源加载失败。'); };
+  document.head.appendChild(script);
+})();
+</script>

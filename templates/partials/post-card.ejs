@@ -1,0 +1,44 @@
+<%# ============================================
+   post-card.ejs — 文章卡片（用于列表页）
+   从 source _partial/index-item.ejs 迁移
+   上下文变量：post
+   ============================================ %>
+
+<article class="post-card">
+  <%# 文章标题 %>
+  <h2 class="post-card-title">
+    <a href="<%= post.link %>"><%= post.title %></a>
+  </h2>
+
+  <%# 文章日期 + 分类 + 标签 %>
+  <div class="post-card-meta">
+    <time class="post-card-date" datetime="<%= post.date %>">
+      <%= post.dateFormat %>
+    </time>
+
+    <%# 分类 %>
+    <% if (post.categories && post.categories.length > 0) { %>
+    <span class="post-card-categories">
+      <% post.categories.forEach(function(cat) { %>
+      <a href="<%= cat.link %>"><%= cat.name %></a>
+      <% }); %>
+    </span>
+    <% } %>
+
+    <%# 标签 %>
+    <% if (post.tags && post.tags.length > 0) { %>
+    <span class="post-card-tags">
+      <% post.tags.forEach(function(tag) { %>
+      <a href="<%= tag.link %>"><%= tag.name %></a>
+      <% }); %>
+    </span>
+    <% } %>
+  </div>
+
+  <%# 文章摘要 %>
+  <% if (post.abstract) { %>
+  <div class="post-card-excerpt">
+    <%- post.abstract %>
+  </div>
+  <% } %>
+</article>

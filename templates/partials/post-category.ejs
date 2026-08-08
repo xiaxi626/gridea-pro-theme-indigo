@@ -1,0 +1,7 @@
+<ul class="article-category-list">
+  <% categories.forEach(function(cat) { %>
+  <li class="article-category-list-item">
+    <a class="article-category-list-link" href="<%= cat.link %>"><%= cat.name %></a>
+  </li>
+  <% }); %>
+</ul>

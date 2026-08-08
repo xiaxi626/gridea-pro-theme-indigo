@@ -1,0 +1,32 @@
+<%# ============================================
+   404.ejs — 404 错误页
+   结构: content-header + .container.body-wrap.fade > 提示内容
+   ============================================ %>
+<% var pageTitle = '404 - 页面未找到'; %>
+<!DOCTYPE html>
+<html>
+<head>
+<%- include('partials/head') %>
+</head>
+<body>
+<%- include('partials/header', { activeMenuLink: '' }) %>
+
+  <header class="content-header index-header">
+    <div class="container fade-scale">
+      <h1 class="title">404</h1>
+      <h5 class="subtitle">页面未找到</h5>
+    </div>
+  </header>
+
+  <div class="container body-wrap fade">
+    <div class="tc" style="padding: 60px 0;">
+      <p style="font-size: 18px; color: #727272;">您访问的页面不存在</p>
+    </div>
+    <div class="tc" style="padding-bottom: 40px;">
+      <a href="/" style="display: inline-block; padding: 10px 30px; color: #fff; background: #3f51b5; border-radius: 3px; text-decoration: none;">返回首页</a>
+    </div>
+  </div>
+
+<%- include('partials/footer') %>
+</body>
+</html>

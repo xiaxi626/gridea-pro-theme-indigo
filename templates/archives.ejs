@@ -1,0 +1,97 @@
+<%# ============================================
+   archives.ejs — 归档页
+   原版对应: archive.ejs — 按月分组 + waterfall
+   此处按年分组，使用 archive-separator + waterfall 布局
+   ============================================ %>
+<% var pageTitle = '归档'; %>
+<!DOCTYPE html>
+<html>
+<head>
+<%- include('partials/head') %>
+</head>
+<body>
+<%- include('partials/header', { activeMenuLink: '/archives' }) %>
+
+  <header class="content-header archives-header">
+    <div class="container fade-scale">
+      <h1 class="title">归档</h1>
+      <h5 class="subtitle"><% if (String(site.customConfig.showArchivesSubtitle) === 'true') { %><%= posts.length %> 篇文章<% } %></h5>
+    </div>
+  </header>
+
+  <div class="container body-wrap fade">
+    <% if (posts.length > 0) { %>
+      <%
+      var groups = {};
+      posts.forEach(function(post) {
+        var date = new Date(post.date);
+        var year = date.getFullYear();
+        if (!groups[year]) {
+          groups[year] = [];
+        }
+        groups[year].push(post);
+      });
+      var years = Object.keys(groups).sort(function(a, b) { return b - a; });
+      %>
+
+      <% years.forEach(function(year) { %>
+      <h3 class="archive-separator"><%= year %></h3>
+      <div class="waterfall">
+        <% groups[year].forEach(function(post) { %>
+        <div class="waterfall-item">
+          <article class="article-card archive-article" itemprop="blogPost">
+
+            <div class="post-meta">
+              <time class="post-time" title="<%= post.date %>" datetime="<%= post.date %>" itemprop="datePublished"><%= post.dateFormat %></time>
+              <% if (post.categories && post.categories.length > 0) { %>
+              <%- include('partials/post-category', { categories: post.categories }) %>
+              <% } %>
+            </div>
+
+            <h3 class="post-title" itemprop="name">
+              <a class="post-title-link" href="<%= post.link %>" itemprop="url"><%= post.title %></a>
+            </h3>
+
+            <% if (post.tags && post.tags.length > 0) { %>
+            <div class="post-footer">
+              <ul class="article-tag-list">
+                <% post.tags.forEach(function(tag) { %>
+                <li class="article-tag-list-item">
+                  <a class="article-tag-list-link" href="<%= tag.link %>"><%= tag.name %></a>
+                </li>
+                <% }); %>
+              </ul>
+            </div>
+            <% } %>
+
+          </article>
+        </div>
+        <% }); %>
+      </div>
+      <% }); %>
+
+    <%# 分页（原版 archive.ejs 使用 paginator） %>
+    <%
+      const paginator = {
+        baseUrl: '/archives/',
+        current: pagination.currentPage || pagination.current,
+        totalPages: pagination.totalPages,
+        prevUrl: pagination.hasPrev ? (pagination.prevURL || null) : null,
+        nextUrl: pagination.hasNext ? (pagination.nextURL || null) : null
+      };
+      const totalPages = paginator.totalPages;
+      if (totalPages > 1) {
+    %>
+      <%- include('partials/paginator', { paginator: paginator }) %>
+    <% } %>
+
+    <% } else { %>
+    <div class="tc" style="padding: 60px 0; color: #727272;">
+      <p>暂无文章</p>
+    </div>
+    <% } %>
+  </div>
+
+<%- include('partials/footer') %>
+</body>
+</html>

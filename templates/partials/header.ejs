@@ -1,0 +1,181 @@
+<%# ============================================
+   header.ejs — 加载条 + 侧栏菜单 + top-header
+   使用 Gridea Pro 标准变量: themeConfig.siteName, site.customConfig.xxx
+   参考: amore 主题 (site.customConfig.avatar, menus)
+   原版: Hexo indigo 主题 menu.ejs + header.ejs
+   ============================================ %>
+
+<%# 顶部加载条（原版默认 class="active"，load 后 remove） %>
+<div id="loading" class="active"></div>
+
+<%# 预计算变量 — 安全获取 Gridea Pro 模板变量 %>
+<%
+  var _siteName = site.customConfig.siteName || (typeof themeConfig !== 'undefined' && themeConfig.siteName) || (typeof site !== 'undefined' && site.siteName ? site.siteName : '');
+  var _avatar = site.customConfig.avatar || '/media/images/avatar.jpg';
+  var _brandImg = site.customConfig.brand || site.customConfig.brandImage || '/media/images/brand.jpg';
+  var _hideMenu = (typeof hideMenuOnLoad !== 'undefined' && hideMenuOnLoad) && site.customConfig.hideMenu;
+
+  function _normalizeMenuPath(link) {
+    var value = String(link || '').replace(/[?#].*$/, '');
+    var absoluteMatch = value.match(/^https?:\/\/[^\/]+(\/.*)?$/i);
+    if (absoluteMatch) value = absoluteMatch[1] || '/';
+    value = value.toLowerCase().replace(/\/index\.html$/i, '').replace(/\/+$/, '');
+    return value || '/';
+  }
+
+  var _currentUrl = typeof activeMenuLink !== 'undefined' && activeMenuLink
+    ? _normalizeMenuPath(activeMenuLink)
+    : '';
+  var _bestMatchLink = '';
+  if (_currentUrl && typeof menus !== 'undefined' && menus.length > 0) {
+    menus.forEach(function(item) {
+      if (!item.link || (/^https?:\/\//i.test(item.link) && typeof site !== 'undefined' && site.domain && item.link.indexOf(site.domain) !== 0)) return;
+      var link = _normalizeMenuPath(item.link);
+      var matches = link === '/'
+        ? _currentUrl === '/'
+        : _currentUrl === link || _currentUrl.indexOf(link + '/') === 0;
+      if (matches) {
+        if (link.length > _bestMatchLink.length) _bestMatchLink = link;
+      }
+    });
+  }
+
+  // 菜单图标推断 — 原版 menu.ejs 用 theme.menu 对象的 key 作图标名
+  // Gridea Pro 的 menus.json 无 icon 字段，这里按 item.link 推断，对齐原版默认菜单
+  var _menuIconMap = {
+    '/': 'home',
+    '/index.html': 'home',
+    '/archives': 'archive',
+    '/tags': 'tags',
+    '/categories': 'th-list',
+    '/links': 'link',
+    '/link': 'link',
+    '/memo': 'comment',
+    '/memos': 'comment',
+    '/guestbook': 'comment',
+    '/post': 'bookmark',
+    '/blog': 'bookmark',
+    '/posts': 'bookmark'
+  };
+  function _getMenuIcon(link) {
+    if (!link) return '';
+    // 1. 原始路径优先（剥离域名，含根路径 / 本身）
+    var raw = String(link).replace(/^https?:\/\/[^\/]+/i, '').toLowerCase();
+    if (_menuIconMap[raw] !== undefined) return _menuIconMap[raw];
+    // 2. 剥离尾部斜杠或 index.html 后再查
+    var path = raw.replace(/\/(index\.html)?$/i, '');
+    if (path !== raw && _menuIconMap[path] !== undefined) return _menuIconMap[path];
+    // 3. 路径段关键词匹配（/post/about, /about 等）
+    if (/^\/about(\/|$)/.test(raw)) return 'user';
+    if (/^\/post\/about/.test(raw)) return 'user';
+    if (/^\/blog(\/|$)/.test(raw)) return 'bookmark';
+    // 4. 域名/关键字推断（外链）
+    var lower = String(link).toLowerCase();
+    if (/github/i.test(lower)) return 'github';
+    if (/weibo/i.test(lower)) return 'weibo';
+    if (/twitter|x\.com/i.test(lower)) return 'twitter';
+    if (/facebook/i.test(lower)) return 'facebook';
+    if (/linkedin/i.test(lower)) return 'linkedin';
+    if (/zhihu/i.test(lower)) return 'quote-right';
+    if (/bilibili/i.test(lower)) return 'play';
+    if (/juejin/i.test(lower)) return 'bookmark';
+    if (/csdn/i.test(lower)) return 'code';
+    if (/rss|feed/i.test(lower)) return 'rss';
+    if (/mail|email/i.test(lower)) return 'envelope';
+    // 5. 默认
+    return 'angle-right';
+  }
+%>
+
+<%# 侧栏菜单 — 使用 flex 布局类匹配 CSS %>
+<%# 原版逻辑: (is_post() || page.layout === 'page') && theme.hideMenu 时隐藏 %>
+<%# Gridea 对应: hideMenuOnLoad 变量在 post.ejs/about.ejs 中设置为 true，加上 site.customConfig.hideMenu 配置 %>
+<aside id="menu"<%= _hideMenu ? ' class="hide"' : '' %>>
+  <div class="inner flex-row-vertical">
+    <a href="javascript:;" class="header-icon waves-effect waves-circle waves-light" id="menu-off">
+      <i class="icon icon-lg icon-close"></i>
+    </a>
+    <div class="brand-wrap" style="background-image:url(<%= _brandImg %>)">
+      <div class="brand">
+        <%# 头像点击时显示加载动画并跳转首页 %>
+        <a href="javascript:;" class="avatar waves-effect waves-circle waves-light" id="avatar-link" data-link="/">
+          <img src="<%= _avatar %>" alt="avatar">
+        </a>
+        <%# introduce — 原版 menu.ejs: config.author(作者名) + theme.email(邮箱) %>
+        <%# 增强: email 字段若因保留字原因在面板不显示，则从 authorIntroduce 自动识别邮箱 %>
+        <%
+          var _authorName = site.customConfig.author || _siteName;
+          var _authorIntroduce = site.customConfig.authorIntroduce || '';
+          var _email = site.customConfig.email || '';
+          var _isEmailInIntroduce = false;
+          if (!_email && _authorIntroduce && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(_authorIntroduce)) {
+            _email = _authorIntroduce;
+            _authorIntroduce = '';
+            _isEmailInIntroduce = true;
+          }
+        %>
+        <hgroup class="introduce">
+          <h5 class="nickname"><%= _authorName %></h5>
+          <% if (site.customConfig.showAuthorIntroduce !== false && _authorIntroduce) { %>
+          <p class="introduce-text"><%= _authorIntroduce %></p>
+          <% } %>
+          <% if (_email) { %>
+          <a class="mail" href="mailto:<%= _email %>"><%= _email %></a>
+          <% } %>
+        </hgroup>
+      </div>
+    </div>
+    <div class="scroll-wrap flex-col">
+      <ul class="nav">
+        <% if (typeof menus !== 'undefined' && menus.length > 0) { %>
+          <% menus.forEach(function(item) { %>
+            <%
+              var _linkPath = _normalizeMenuPath(item.link);
+              var isActive = (_bestMatchLink !== '' && _linkPath === _bestMatchLink);
+              // 图标：优先用户自定义 icon 字段，否则按 link 推断（对齐原版 menu.ejs 用 key 作图标名）
+              var iconName = item.icon || _getMenuIcon(item.link);
+            %>
+            <li class="waves-block waves-effect<%- isActive ? ' active' : '' %>">
+              <a href="<%= item.link %>">
+                <% if (iconName) { %><i class="icon icon-lg icon-<%= iconName %>"></i><% } %>
+                <%= item.name %>
+              </a>
+            </li>
+          <% }); %>
+        <% } %>
+      </ul>
+    </div>
+  </div>
+</aside>
+
+<main id="main">
+
+  <%# 固定顶栏 %>
+  <header class="top-header" id="header">
+    <div class="flex-row">
+      <a href="javascript:;" class="header-icon waves-effect waves-circle waves-light on" id="menu-toggle">
+        <i class="icon icon-lg icon-navicon"></i>
+      </a>
+      <div class="flex-col header-title ellipsis"><%= (typeof pageTitle !== 'undefined' && pageTitle) ? pageTitle : _siteName %></div>
+
+      <%# 搜索区域 %>
+      <% if (site.customConfig.showSearch) { %>
+      <div class="search-wrap" id="search-wrap">
+        <a href="javascript:;" class="header-icon waves-effect waves-circle waves-light" id="back">
+          <i class="icon icon-lg icon-chevron-left"></i>
+        </a>
+        <input type="text" id="key" class="search-input" autocomplete="off" placeholder="<%= site.customConfig.searchPlaceholder || '输入关键字搜索' %>">
+        <a href="javascript:;" class="header-icon waves-effect waves-circle waves-light" id="search">
+          <i class="icon icon-lg icon-search"></i>
+        </a>
+      </div>
+      <% } %>
+
+      <%# 分享按钮（top-header 中） %>
+      <% if (site.customConfig.showShare) { %>
+      <a href="javascript:;" class="header-icon waves-effect waves-circle waves-light" id="menuShare">
+        <i class="icon icon-lg icon-share-alt"></i>
+      </a>
+      <% } %>
+    </div>
+  </header>

@@ -1,0 +1,90 @@
+<%# ============================================
+   blog.ejs — 博客列表页（/post/，Gridea Pro 渲染到 postPath 根）
+   内容与 index.ejs 首页一致，差异仅三点：
+     ① title 固定为「博客」（不用 indexTitle / 站点名）
+     ② 无首页副标题（h5.subtitle 恒空）
+     ③ 分页 baseUrl 为 '/post/'
+   变量: posts, pagination（与首页相同）
+   ============================================ %>
+<% var pageTitle = '博客'; %>
+<!DOCTYPE html>
+<html>
+<head>
+<%- include('partials/head') %>
+</head>
+<body>
+<%- include('partials/header', { activeMenuLink: '/post' }) %>
+
+  <%# content-header（#main 的直接子元素） %>
+  <header class="content-header index-header">
+    <div class="container fade-scale">
+      <h1 class="title">博客</h1>
+      <h5 class="subtitle"></h5>
+    </div>
+  </header>
+
+  <div class="container body-wrap fade">
+    <% if (posts.length > 0) { %>
+    <ul class="post-list">
+      <% posts.forEach(function(post) { %>
+      <li class="post-list-item fade">
+        <article class="article-card article-type-post" itemprop="blogPost">
+
+          <div class="post-meta">
+            <time class="post-time" title="<%= post.date %>" datetime="<%= post.date %>" itemprop="datePublished"><%= post.dateFormat %></time>
+            <% if (post.categories && post.categories.length > 0) { %>
+            <%- include('partials/post-category', { categories: post.categories }) %>
+            <% } %>
+          </div>
+
+          <h3 class="post-title" itemprop="name">
+            <a class="post-title-link" href="<%= post.link %>" itemprop="url"><%= post.title %></a>
+          </h3>
+
+          <div class="post-content" id="post-content" itemprop="postContent">
+            <%- include('partials/post-summary', { post: post }) %>
+            <a href="<%= post.link %>" class="post-more waves-effect waves-button"><%= site.customConfig.excerptLink || '阅读全文' %></a>
+          </div>
+
+          <% if (post.tags && post.tags.length > 0) { %>
+          <div class="post-footer">
+            <ul class="article-tag-list">
+              <% post.tags.forEach(function(tag) { %>
+              <li class="article-tag-list-item">
+                <a class="article-tag-list-link" href="<%= tag.link %>"><%= tag.name %></a>
+              </li>
+              <% }); %>
+            </ul>
+          </div>
+          <% } %>
+
+        </article>
+      </li>
+      <% }); %>
+    </ul>
+
+    <%# 分页（原版 paginator.ejs 结构） %>
+    <%
+      const paginator = {
+        baseUrl: '/post/',
+        current: pagination.currentPage || pagination.current,
+        totalPages: pagination.totalPages,
+        prevUrl: pagination.hasPrev ? pagination.prevURL : null,
+        nextUrl: pagination.hasNext ? pagination.nextURL : null
+      };
+      const totalPages = paginator.totalPages;
+      if (totalPages > 1) {
+    %>
+      <%- include('partials/paginator', { paginator: paginator }) %>
+    <% } %>
+
+    <% } else { %>
+    <div class="tc" style="padding: 60px 0; color: #727272;">
+      <p>暂无文章</p>
+    </div>
+    <% } %>
+  </div>
+
+<%- include('partials/footer') %>
+</body>
+</html>

@@ -1,0 +1,875 @@
+<%# ============================================
+   footer.ejs — 关闭 #main + 页脚 + after-footer + 完整 JS
+   原版对应: _partial/footer.ejs + _partial/after-footer.ejs + _partial/script.ejs + main.js
+   ============================================ %>
+
+  <%# ==== footer（在 #main 内部）==== %>
+  <footer class="footer">
+    <div class="top">
+      <% if (site.customConfig.showVisitCounter) { %>
+      <%# 访问统计 — 对应原版 _partial/plugins/site-visit.ejs %>
+      <p>
+        <span id="busuanzi_container_site_uv" style="display:none">
+          <%= site.customConfig.visitUvText || '访客数' %> <span id="busuanzi_value_site_uv"></span> <%= site.customConfig.visitUvUnit || '人' %>
+        </span>
+        <span id="busuanzi_container_site_pv" style="display:none">
+          <%= site.customConfig.visitPvText || '总访问量' %> <span id="busuanzi_value_site_pv"></span> <%= site.customConfig.visitPvUnit || '次' %>
+        </span>
+      </p>
+      <% } %>
+      <p>
+        <span><%- site.customConfig.footerLicense || '博客内容遵循 <a rel="license" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh">知识共享 署名 - 非商业性 - 相同方式共享 4.0 国际协议</a>' %></span>
+      </p>
+    </div>
+    <div class="bottom">
+      <p>
+        <span><%= site.customConfig.author || site.siteName || 'Blog' %> &copy; <% if (site.customConfig.sinceYear && site.customConfig.sinceYear < new Date().getFullYear()) { %><%= site.customConfig.sinceYear %> - <% } %><%= new Date().getFullYear() %></span>
+        <span>
+          <% if (site.customConfig.icpLicense) { %>
+          <a href="http://www.miitbeian.gov.cn/" target="_blank"><%= site.customConfig.icpLicense %></a><br>
+          <% } %>
+          Power by <a href="https://www.gridea.pro/" target="_blank">Gridea Pro</a> Theme <a href="https://github.com/yscoder/hexo-theme-indigo" target="_blank">indigo</a>
+        </span>
+      </p>
+    </div>
+  </footer>
+</main>
+
+<%# 遮罩层 — 原版位于 after-footer.ejs，#main 之后 %>
+<div class="mask" id="mask"></div>
+
+<%# ==== 全局分享面板 — 原版 .global-share（右上角浮动面板，非模态框）==== %>
+<%
+  var _shareUrl = (typeof post !== 'undefined' && post && post.link) ? post.link : (site.domain || '/');
+  var _shareTitle = (typeof post !== 'undefined' && post && post.title) ? post.title : (site.customConfig.siteName || '');
+  var _shareDesc = (typeof post !== 'undefined' && post && post.abstract) ? post.abstract.replace(/<[^>]*>/g, '').substring(0, 80) : '';
+%>
+<div class="global-share" id="globalShare">
+  <ul class="reset share-icons">
+    <li>
+      <a class="weibo share-sns" target="_blank" href="http://service.weibo.com/share/share.php?url=<%= encodeURIComponent(_shareUrl) %>&title=<%= encodeURIComponent(_shareTitle) %>" data-title="微博">
+        <i class="icon icon-weibo"></i>
+      </a>
+    </li>
+    <li>
+      <a class="weixin share-sns wxFab" href="javascript:;" data-title="微信">
+        <i class="icon icon-weixin"></i>
+      </a>
+    </li>
+    <li>
+      <a class="qq share-sns" target="_blank" href="http://connect.qq.com/widget/shareqq/index.html?url=<%= encodeURIComponent(_shareUrl) %>&title=<%= encodeURIComponent(_shareTitle) %>&source=<%= encodeURIComponent(_shareDesc) %>" data-title=" QQ">
+        <i class="icon icon-qq"></i>
+      </a>
+    </li>
+    <li>
+      <a class="facebook share-sns" target="_blank" href="https://www.facebook.com/sharer/sharer.php?u=<%= encodeURIComponent(_shareUrl) %>" data-title=" Facebook">
+        <i class="icon icon-facebook"></i>
+      </a>
+    </li>
+    <li>
+      <a class="twitter share-sns" target="_blank" href="https://twitter.com/intent/tweet?text=<%= encodeURIComponent(_shareTitle) %>&url=<%= encodeURIComponent(_shareUrl) %>" data-title=" Twitter">
+        <i class="icon icon-twitter"></i>
+      </a>
+    </li>
+    <li>
+      <a class="google share-sns" target="_blank" href="https://plus.google.com/share?url=<%= encodeURIComponent(_shareUrl) %>" data-title=" Google+">
+        <i class="icon icon-google-plus"></i>
+      </a>
+    </li>
+  </ul>
+</div>
+
+<%# ==== 微信分享二维码弹窗 — 原版 share.ejs #wxShare ==== %>
+<div class="page-modal wx-share" id="wxShare">
+  <a class="close" href="javascript:;"><i class="icon icon-close"></i></a>
+  <p>扫一扫，分享到微信</p>
+  <img id="wxShareImg" src="" alt="微信分享二维码">
+</div>
+
+<%# ==== after-footer（#main 之后）==== %>
+<% if (site.customConfig.showSearch) { %>
+<div class="search-panel" id="search-panel">
+  <ul class="search-result" id="search-result"></ul>
+</div>
+<template id="search-tpl">
+<li class="item">
+  <a href="{path}" class="waves-block waves-effect">
+    <div class="title ellipsis" title="{title}">{title}</div>
+    <div class="flex-row flex-middle">
+      <div class="tags ellipsis">{tags}</div>
+      <time class="flex-col time">{date}</time>
+    </div>
+  </a>
+</li>
+</template>
+<% } %>
+
+<a href="javascript:;" id="gotop" class="waves-effect waves-circle waves-light"><span class="icon icon-lg icon-chevron-up"></span></a>
+
+<%# ============================================
+   主脚本 — 完全对应原版 main.js 逻辑
+   ============================================ %>
+<%# Waves 波纹效果 — CDN（放在 body 底部，不阻塞 HTML 解析，对齐原版 script.ejs 加载顺序）%>
+<script src="https://cdn.bootcss.com/node-waves/0.7.4/waves.min.js"></script>
+<script>
+(function (w, d) {
+  var body = d.body,
+      $ = d.querySelector.bind(d),
+      $$ = d.querySelectorAll.bind(d),
+      root = $('html'),
+      gotop = $('#gotop'),
+      menu = $('#menu'),
+      header = $('#header'),
+      mask = $('#mask'),
+      menuToggle = $('#menu-toggle'),
+      menuOff = $('#menu-off'),
+      loading = $('#loading'),
+      animate = w.requestAnimationFrame || function(cb){setTimeout(cb,16)},
+      scrollSpeed = 200 / (1000 / 60),
+      forEach = Array.prototype.forEach,
+      even = ('ontouchstart' in w && /Mobile|Android|iOS|iPhone|iPad|iPod|Windows Phone|KFAPWI/i.test(navigator.userAgent)) ? 'touchstart' : 'click',
+      isWX = /micromessenger/i.test(navigator.userAgent),
+      noop = function () {},
+      offset = function (el) {
+        var x = el.offsetLeft, y = el.offsetTop;
+        if (el.offsetParent) {
+          var pOfs = offset(el.offsetParent);
+          x += pOfs.x; y += pOfs.y;
+        }
+        return { x: x, y: y };
+      },
+      rootScollTop = function() {
+        return d.documentElement.scrollTop || d.body.scrollTop;
+      };
+
+  var Blog = {
+    goTop: function (end) {
+      var top = rootScollTop();
+      var interval = arguments.length > 2 ? arguments[1] : Math.abs(top - end) / scrollSpeed;
+      if (top && top > end) {
+        w.scrollTo(0, Math.max(top - interval, 0));
+        animate(Blog.goTop.bind(Blog, end, interval));
+      } else if (end && top < end) {
+        w.scrollTo(0, Math.min(top + interval, end));
+        animate(Blog.goTop.bind(Blog, end, interval));
+      }
+    },
+    toggleGotop: function (top) {
+      if (top > w.innerHeight / 2) { gotop.classList.add('in'); }
+      else { gotop.classList.remove('in'); }
+    },
+    toggleMenu: function (flag) {
+      if (flag) {
+        menu.classList.remove('hide');
+        if (w.innerWidth < 1241) {
+          mask.classList.add('in');
+          menu.classList.add('show');
+          if (isWX) {
+            var top = rootScollTop();
+            $('#main').classList.add('lock');
+            $('#main').scrollTop = top;
+          } else {
+            root.classList.add('lock');
+          }
+        }
+      } else {
+        menu.classList.remove('show');
+        mask.classList.remove('in');
+        if (isWX) {
+          var top = $('#main').scrollTop;
+          $('#main').classList.remove('lock');
+          w.scrollTo(0, top);
+        } else {
+          root.classList.remove('lock');
+        }
+      }
+    },
+    fixedHeader: function (top) {
+      if (top > header.clientHeight) { header.classList.add('fixed'); }
+      else { header.classList.remove('fixed'); }
+    },
+    toc: (function () {
+      var tocEl = $('#post-toc');
+
+      <%# 客户端 TOC 生成 — 原版使用 Hexo toc() helper 服务端生成 %>
+      <%# Gridea Pro 无此 helper，改为从 #post-content 的 h1-h6 自动生成 %>
+      <%# 生成的 HTML 结构与原版一致：.post-toc > .post-toc-item > .post-toc-link + .post-toc-child %>
+      function buildToc(titles) {
+        if (!titles.length) return '';
+        var minLevel = 6;
+        for (var k = 0; k < titles.length; k++) {
+          var lvl = parseInt(titles[k].tagName.charAt(1), 10);
+          if (lvl < minLevel) minLevel = lvl;
+        }
+        var html = '<ol class="post-toc">';
+        var prevLevel = minLevel;
+        var stack = [];
+        for (var i = 0; i < titles.length; i++) {
+          var title = titles[i];
+          var level = parseInt(title.tagName.charAt(1), 10);
+          var text = title.textContent || title.innerText || '';
+          var link = '<a class="post-toc-link" href="#' + title.id + '">' + text + '</a>';
+          if (i === 0) {
+            html += '<li class="post-toc-item">' + link;
+            prevLevel = level;
+          } else if (level > prevLevel) {
+            stack.push(prevLevel);
+            html += '<ol class="post-toc-child"><li class="post-toc-item">' + link;
+            prevLevel = level;
+          } else if (level === prevLevel) {
+            html += '</li><li class="post-toc-item">' + link;
+          } else {
+            html += '</li>';
+            while (stack.length && stack[stack.length - 1] >= level) {
+              html += '</ol></li>';
+              prevLevel = stack.pop();
+            }
+            html += '<li class="post-toc-item">' + link;
+            prevLevel = level;
+          }
+        }
+        html += '</li>';
+        while (stack.length) {
+          html += '</ol></li>';
+          stack.pop();
+        }
+        html += '</ol>';
+        return html;
+      }
+
+      if (tocEl) {
+        var titles = ($('#post-content') || d).querySelectorAll('h1, h2, h3, h4, h5, h6');
+        var tocList = tocEl.querySelector('.post-toc');
+        <%# 为标题添加 id（如果没有）%>
+        for (var i = 0; i < titles.length; i++) {
+          if (!titles[i].id) {
+            titles[i].id = 'toc-h-' + i;
+          }
+        }
+        <%# 如果 .post-toc 为空，客户端生成 TOC HTML %>
+        if (tocList && !tocList.children.length && titles.length) {
+          tocList.innerHTML = buildToc(titles);
+        }
+        <%# 如果文章无标题，隐藏空的 TOC 侧栏 %>
+        if (!titles.length) {
+          var widget = tocEl.closest('.post-widget');
+          if (widget) widget.style.display = 'none';
+        }
+      }
+
+      if (!tocEl || !tocEl.children.length) { return { fixed: noop, actived: noop }; }
+
+      var bannerH = ($('.content-header') || {}).clientHeight || 210,
+          headerH = header.clientHeight;
+
+      if (titles.length) {
+        var firstLink = tocEl.querySelector('a[href="#' + titles[0].id + '"]');
+        if (firstLink) firstLink.parentNode.classList.add('active');
+
+        var tocChilds = tocEl.querySelectorAll('.post-toc-child');
+        for (var i = 0, len = tocChilds.length; i < len; i++) {
+          tocChilds[i].classList.add('post-toc-shrink');
+        }
+        if (firstLink) {
+          var firstChild = firstLink.nextElementSibling;
+          if (firstChild) {
+            firstChild.classList.add('post-toc-expand');
+            firstChild.classList.remove('post-toc-shrink');
+          }
+        }
+        tocEl.classList.remove('post-toc-shrink');
+      }
+
+      var handleTocActive = function (prevEle, currEle) {
+        prevEle.classList.remove('active');
+        currEle.classList.add('active');
+        var siblingChilds = currEle.parentElement.querySelectorAll('.post-toc-child');
+        for (var j = 0, len1 = siblingChilds.length; j < len1; j++) {
+          siblingChilds[j].classList.remove('post-toc-expand');
+          siblingChilds[j].classList.add('post-toc-shrink');
+        }
+        var myChild = currEle.querySelector('.post-toc-child');
+        if (myChild) {
+          myChild.classList.remove('post-toc-shrink');
+          myChild.classList.add('post-toc-expand');
+        }
+      };
+
+      return {
+        fixed: function (top) {
+          top >= bannerH - headerH ? tocEl.classList.add('fixed') : tocEl.classList.remove('fixed');
+        },
+        actived: function (top) {
+          if (!titles.length) return;
+          for (var i = 0, len = titles.length; i < len; i++) {
+            if (top > offset(titles[i]).y - headerH - 5) {
+              var prevListEle = tocEl.querySelector('li.active');
+              var currListEle = tocEl.querySelector('a[href="#' + titles[i].id + '"]');
+              if (prevListEle && currListEle) {
+                handleTocActive(prevListEle, currListEle.parentNode);
+              }
+            }
+          }
+          if (top < offset(titles[0]).y) {
+            var prev = tocEl.querySelector('li.active');
+            var curr = tocEl.querySelector('a[href="#' + titles[0].id + '"]');
+            if (prev && curr) handleTocActive(prev, curr.parentNode);
+          }
+        }
+      };
+    })(),
+    hideOnMask: [],
+    modal: function (target) {
+      this.$modal = $(target);
+      if (!this.$modal) {
+        this.show = noop; this.hide = noop; this.toggle = noop;
+        return this;
+      }
+      var _this = this;
+      this.$off = this.$modal.querySelector('.close');
+      this.show = function () {
+        mask.classList.add('in');
+        _this.$modal.classList.add('ready');
+        setTimeout(function () { _this.$modal.classList.add('in'); }, 0);
+      };
+      this.onHide = noop;
+      this.hide = function () {
+        _this.onHide();
+        mask.classList.remove('in');
+        _this.$modal.classList.remove('in');
+        setTimeout(function () { _this.$modal.classList.remove('ready'); }, 300);
+      };
+      this.toggle = function () {
+        return _this.$modal.classList.contains('in') ? _this.hide() : _this.show();
+      };
+      Blog.hideOnMask.push(this.hide);
+      if (this.$off) this.$off.addEventListener(even, this.hide);
+    },
+    share: function () {
+      var pageShare = $('#pageShare'),
+          fab = $('#shareFab');
+      var shareModal = new Blog.modal('#globalShare');
+      var menuShareEl = $('#menuShare');
+      if (menuShareEl) menuShareEl.addEventListener(even, shareModal.toggle);
+      if (fab) {
+        fab.addEventListener(even, function () { pageShare.classList.toggle('in'); }, false);
+        d.addEventListener(even, function (e) {
+          !fab.contains(e.target) && pageShare.classList.remove('in');
+        }, false);
+      }
+      var wxModal = new Blog.modal('#wxShare');
+      forEach.call($$('.wxFab'), function (el) {
+        el.addEventListener(even, function (e) {
+          e.preventDefault();
+          var wxImg = $('#wxShareImg');
+          if (wxImg) wxImg.src = '//api.qrserver.com/v1/create-qr-code/?data=' + encodeURIComponent(location.href);
+          shareModal.hide();
+          wxModal.show();
+        });
+      });
+    },
+    search: function () {
+      <%# 参照原版 search.js — 通过 XHR 加载 /api/search.json（Gridea Pro 自动生成）%>
+      var searchWrap = $('#search-wrap'),
+          searchIco = $('#search'),
+          keyInput = $('#key'),
+          back = $('#back'),
+          searchPanel = $('#search-panel'),
+          searchResult = $('#search-result'),
+          searchTpl = d.getElementById('search-tpl'),
+          tplHtml = searchTpl ? searchTpl.innerHTML : '',
+          rootEl = $('html'),
+          searchData = null;
+
+      if (!searchIco) return;
+
+      <%# 懒加载搜索数据 — 原版 search.js loadData() %>
+      function loadData(success) {
+        if (searchData) { success(searchData); return; }
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/api/search.json', true);
+        xhr.onload = function () {
+          if (this.status >= 200 && this.status < 300) {
+            try {
+              var res = JSON.parse(this.response);
+              searchData = res instanceof Array ? res : (res.posts || []);
+              success(searchData);
+            } catch (err) {
+              console.error('[indigo] search.json parse error:', err);
+            }
+          }
+        };
+        xhr.onerror = function () { console.error('[indigo] search.json load failed'); };
+        xhr.send();
+      }
+
+      function tplReplace(html, data) {
+        return html.replace(/\{(\w+)\}/g, function (str, prop) {
+          return data[prop] || '';
+        });
+      }
+
+      function regtest(raw, regExp) {
+        regExp.lastIndex = 0;
+        return regExp.test(raw);
+      }
+
+      <%# 匹配函数 — 适配 Gridea Pro 字段: title/link/tags(字符串数组)/content %>
+      function matcher(post, regExp) {
+        return regtest(post.title || '', regExp) ||
+          (post.tags || []).some(function (tag) {
+            regExp.lastIndex = 0;
+            return regtest(typeof tag === 'string' ? tag : (tag.name || ''), regExp);
+          }) ||
+          regtest(post.content || post.text || '', regExp);
+      }
+
+      function render(data) {
+        var html = '';
+        if (data.length && tplHtml) {
+          html = data.map(function (post) {
+            return tplReplace(tplHtml, {
+              title: post.title,
+              path: post.link,
+              date: new Date(post.date).toLocaleDateString(),
+              tags: (post.tags || []).map(function (t) {
+                var name = typeof t === 'string' ? t : (t.name || '');
+                return '<span>#' + name + '</span>';
+              }).join('')
+            });
+          }).join('');
+        } else {
+          html = '<li class="tips"><p>没有找到结果</p></li>';
+        }
+        if (searchResult) searchResult.innerHTML = html;
+      }
+
+      var Control = {
+        show: function () {
+          if (w.innerWidth < 760) rootEl.classList.add('lock-size');
+          if (searchPanel) searchPanel.classList.add('in');
+        },
+        hide: function () {
+          if (w.innerWidth < 760) rootEl.classList.remove('lock-size');
+          if (searchPanel) searchPanel.classList.remove('in');
+        }
+      };
+
+      function searchHandler(e) {
+        var key = this.value.trim();
+        if (!key) { Control.hide(); return; }
+
+        var regExp = new RegExp(key.replace(/[ ]/g, '|'), 'gmi');
+        loadData(function (data) {
+          var result = data.filter(function (post) {
+            return matcher(post, regExp);
+          });
+          render(result);
+          Control.show();
+        });
+        if (e) e.preventDefault();
+      }
+
+      <%# 搜索图标点击 — 展开/收起搜索框 %>
+      searchIco.addEventListener(even, function () {
+        searchWrap.classList.toggle('in');
+        if (searchWrap.classList.contains('in')) {
+          keyInput.value = '';
+          keyInput.focus();
+        } else {
+          keyInput.blur();
+          Control.hide();
+        }
+      });
+
+      <%# 返回按钮 %>
+      if (back) {
+        back.addEventListener(even, function () {
+          searchWrap.classList.remove('in');
+          Control.hide();
+        });
+      }
+
+      <%# 点击外部关闭搜索结果 %>
+      d.addEventListener(even, function (e) {
+        if (e.target.id !== 'key' && even === 'click') {
+          Control.hide();
+        }
+      });
+
+      <%# 输入触发搜索 %>
+      if (keyInput) {
+        keyInput.addEventListener('input', searchHandler);
+        keyInput.addEventListener(even, searchHandler);
+      }
+    },
+    reward: function () {
+      var modal = new Blog.modal('#reward');
+      var $rewardBtn = $('#rewardBtn');
+      <%# 防御性检查 — #rewardBtn 只在文章详情页渲染，参照 Blog.share() 的 null 检查 %>
+      <%# 避免非文章页 null.addEventListener 抛错阻断后续 Blog.search() %>
+      if (!$rewardBtn) return;
+      $rewardBtn.addEventListener(even, modal.toggle);
+      var $rewardToggle = $('#rewardToggle');
+      var $rewardCode = $('#rewardCode');
+      if ($rewardToggle) {
+        $rewardToggle.addEventListener('change', function () {
+          $rewardCode.src = this.checked ? this.dataset.alipay : this.dataset.wechat;
+        });
+      }
+    },
+    waterfall: function () {
+      if (w.innerWidth < 760) return;
+      forEach.call($$('.waterfall'), function (el) {
+        var items = el.querySelectorAll('.waterfall-item');
+        var columns = [0, 0];
+        forEach.call(items, function (item) {
+          var i = columns[0] <= columns[1] ? 0 : 1;
+          item.style.cssText = 'top:' + columns[i] + 'px;left:' + (i > 0 ? '50%' : 0);
+          columns[i] += item.offsetHeight;
+        });
+        el.style.height = Math.max(columns[0], columns[1]) + 'px';
+        el.classList.add('in');
+      });
+    },
+    <%# ==== LightBox 灯箱 — 对应原版 main.js lightbox IIFE + plugins.js renderImage ==== %>
+    <%# Gridea Pro 无 Hexo before_post_render filter，改为客户端 JS 包装图片 %>
+    <%# HTML 结构与原版 plugins.js renderImage() 完全一致: %>
+    <%# <figure class="image-bubble"><div class="img-lightbox"><div class="overlay"></div><img></div><div class="image-caption">...</div></figure> %>
+    lightbox: function () {
+      var postContent = $('#post-content');
+      if (!postContent) return;
+
+      <%# 1. 包装 #post-content 中的图片（跳过已在 .img-lightbox 内的、代码块内的） %>
+      var imgs = postContent.querySelectorAll('img');
+      forEach.call(imgs, function (img) {
+        <%# 跳过已在 lightbox 内的图片 %>
+        if (img.closest('.img-lightbox')) return;
+        <%# 跳过代码块内的图片 %>
+        if (img.closest('pre, code, .highlight')) return;
+        <%# 跳过没有 src 的图片 %>
+        if (!img.src) return;
+
+        var src = img.getAttribute('src');
+        var alt = img.getAttribute('alt') || '';
+        var title = img.getAttribute('title') || '';
+        var caption = title || alt;
+
+        <%# 构建与原版 renderImage 相同的 DOM 结构 %>
+        var figure = d.createElement('figure');
+        figure.className = 'image-bubble';
+        figure.innerHTML = '<div class="img-lightbox">' +
+            '<div class="overlay"></div>' +
+            '<img src="' + src + '" alt="' + alt + '" title="' + title + '">' +
+            '</div>' +
+            (caption ? '<div class="image-caption">' + caption + '</div>' : '');
+
+        <%# 替换原始 img 元素 %>
+        img.parentNode.replaceChild(figure, img);
+      });
+
+      <%# 2. 初始化 LightBox（对应原版 main.js LightBox 类） %>
+      function LightBox(element) {
+        this.$img = element.querySelector('img');
+        this.margin = 40;
+        this.title = this.$img.title || this.$img.alt || '';
+        this.isZoom = false;
+
+        var naturalW, naturalH, imgRect, docW, docH;
+
+        this.calcRect = function () {
+          docW = body.clientWidth;
+          docH = body.clientHeight;
+          var inH = docH - this.margin * 2;
+          var w = naturalW;
+          var h = naturalH;
+          var t = this.margin;
+          var l = 0;
+          var sw = w > docW ? docW / w : 1;
+          var sh = h > inH ? inH / h : 1;
+          var s = Math.min(sw, sh);
+          w = w * s;
+          h = h * s;
+          return {
+            w: w,
+            h: h,
+            t: (docH - h) / 2 - imgRect.top,
+            l: (docW - w) / 2 - imgRect.left + this.$img.offsetLeft
+          };
+        };
+
+        this.setImgRect = function (rect) {
+          this.$img.style.cssText = 'width: ' + rect.w + 'px; max-width: ' + rect.w + 'px; height:' + rect.h + 'px; top: ' + rect.t + 'px; left: ' + rect.l + 'px';
+        };
+
+        this.setFrom = function () {
+          this.setImgRect({
+            w: imgRect.width,
+            h: imgRect.height,
+            t: 0,
+            l: (element.offsetWidth - imgRect.width) / 2
+          });
+        };
+
+        this.setTo = function () {
+          this.setImgRect(this.calcRect());
+        };
+
+        this.addTitle = function () {
+          if (!this.title) return;
+          this.$caption = d.createElement('div');
+          this.$caption.innerHTML = this.title;
+          this.$caption.className = 'overlay-title';
+          element.appendChild(this.$caption);
+        };
+
+        this.removeTitle = function () {
+          this.$caption && element.removeChild(this.$caption);
+        };
+
+        var _this = this;
+
+        this.zoomIn = function () {
+          naturalW = _this.$img.naturalWidth || _this.$img.width;
+          naturalH = _this.$img.naturalHeight || _this.$img.height;
+          imgRect = _this.$img.getBoundingClientRect();
+          element.style.height = imgRect.height + 'px';
+          element.classList.add('ready');
+          _this.setFrom();
+          _this.addTitle();
+          _this.$img.classList.add('zoom-in');
+          setTimeout(function () {
+            element.classList.add('active');
+            _this.setTo();
+            _this.isZoom = true;
+          }, 0);
+        };
+
+        this.zoomOut = function () {
+          _this.isZoom = false;
+          element.classList.remove('active');
+          _this.$img.classList.add('zoom-in');
+          _this.setFrom();
+          setTimeout(function () {
+            _this.$img.classList.remove('zoom-in');
+            _this.$img.style.cssText = '';
+            _this.removeTitle();
+            element.classList.remove('ready');
+            element.removeAttribute('style');
+          }, 300);
+        };
+
+        element.addEventListener('click', function (e) {
+          _this.isZoom ? _this.zoomOut() : e.target.tagName === 'IMG' && _this.zoomIn();
+        });
+
+        d.addEventListener('scroll', function () {
+          _this.isZoom && _this.zoomOut();
+        });
+
+        w.addEventListener('resize', function () {
+          _this.isZoom && _this.zoomOut();
+        });
+      }
+
+      <%# 3. 为每个 .img-lightbox 元素初始化 LightBox（对应原版 forEach.call($$('.img-lightbox'), ...)） %>
+      forEach.call($$('.img-lightbox'), function (el) {
+        new LightBox(el);
+      });
+    },
+    tabBar: function (el) {
+      el.parentNode.parentNode.classList.toggle('expand');
+    },
+    page: (function () {
+      var $elements = $$('.fade, .fade-scale');
+      var visible = false;
+      return {
+        loaded: function () {
+          forEach.call($elements, function (el) { el.classList.add('in'); });
+          visible = true;
+        },
+        unload: function () {
+          forEach.call($elements, function (el) { el.classList.remove('in'); });
+          visible = false;
+        },
+        visible: visible
+      };
+    })(),
+    loadScript: function (scripts) {
+      scripts.forEach(function (src) {
+        var s = d.createElement('script');
+        s.src = src; s.async = true;
+        body.appendChild(s);
+      });
+    }
+  };
+
+  // ---- load / DOMContentLoaded ----
+  w.addEventListener('load', function () {
+    loading.classList.remove('active');
+    Blog.page.loaded();
+  });
+
+  var ignoreUnload = false;
+  var $mailTarget = $('a[href^="mailto"]');
+  if ($mailTarget) {
+    $mailTarget.addEventListener(even, function () { ignoreUnload = true; });
+  }
+
+  w.addEventListener('beforeunload', function () {
+    if (!ignoreUnload) { Blog.page.unload(); }
+    else { ignoreUnload = false; }
+  });
+
+  w.addEventListener('pageshow', function () {
+    !Blog.page.visible && Blog.page.loaded();
+  });
+
+  d.addEventListener('DOMContentLoaded', function () {
+    Blog.waterfall();
+    var top = rootScollTop();
+    Blog.toc.fixed(top);
+    Blog.toc.actived(top);
+    Blog.page.loaded();
+  });
+
+  // ---- resize ----
+  w.addEventListener('resize', function () {
+    Blog.even = even = ('ontouchstart' in w && /Mobile|Android|iOS|iPhone|iPad|iPod|Windows Phone|KFAPWI/i.test(navigator.userAgent)) ? 'touchstart' : 'click';
+    Blog.toggleMenu(false);
+    Blog.waterfall();
+  });
+
+  // ---- 事件绑定 ----
+  gotop.addEventListener(even, function () {
+    animate(Blog.goTop.bind(Blog, 0));
+  }, false);
+
+  menuToggle.addEventListener(even, function (e) {
+    Blog.toggleMenu(true);
+    e.preventDefault();
+  }, false);
+
+  menuOff.addEventListener(even, function () {
+    menu.classList.add('hide');
+  }, false);
+
+  <%# 头像点击 — 显示加载动画并跳转首页 %>
+  var avatarLink = $('#avatar-link');
+  if (avatarLink) {
+    avatarLink.addEventListener(even, function (e) {
+      var link = this.getAttribute('data-link') || '/';
+      loading.classList.add('active');
+      setTimeout(function () {
+        w.location.href = link;
+      }, 300);
+      e.preventDefault();
+    }, false);
+  }
+
+  mask.addEventListener(even, function (e) {
+    Blog.toggleMenu(false);
+    Blog.hideOnMask.forEach(function (hide) { hide(); });
+    e.preventDefault();
+  }, false);
+
+  d.addEventListener('scroll', function () {
+    var top = rootScollTop();
+    Blog.toggleGotop(top);
+    Blog.fixedHeader(top);
+    Blog.toc.fixed(top);
+    Blog.toc.actived(top);
+  }, false);
+
+  // ---- 条件功能（EJS 安全注入到 window 对象）----
+  // 参照原版 script.ejs: SHARE 为全局开关，REWARD 为页面级别开关（Boolean(page.reward)）
+  // 只有文章详情页（post 存在）才调用 Blog.reward()，避免非文章页 #rewardBtn 缺失抛错
+  window.INDIGO = {
+    showShare: <%= (typeof site !== 'undefined' && site.customConfig && site.customConfig.showShare) ? 'true' : 'false' %>,
+    showReward: <%= (typeof site !== 'undefined' && site.customConfig && site.customConfig.showReward && typeof post !== 'undefined' && post) ? 'true' : 'false' %>,
+    showSearch: <%= (typeof site !== 'undefined' && site.customConfig && site.customConfig.showSearch) ? 'true' : 'false' %>,
+    enableLightbox: <%= (typeof site !== 'undefined' && site.customConfig && site.customConfig.enableLightbox) ? 'true' : 'false' %>
+  };
+  if (window.INDIGO.showShare) { Blog.share(); }
+  if (window.INDIGO.showReward) { Blog.reward(); }
+  if (window.INDIGO.showSearch) { Blog.search(); }
+  if (window.INDIGO.enableLightbox) { Blog.lightbox(); }
+
+  // ---- Waves ----
+  if (w.Waves) {
+    Waves.init();
+    Waves.attach('.article-tag-list-link, #page-nav a, #page-nav span', ['waves-button']);
+  }
+
+  // 暴露 Blog 到全局
+  Blog.noop = noop;
+  Blog.even = even;
+  Blog.$ = $;
+  Blog.$$ = $$;
+  Object.keys(Blog).reduce(function (g, e) { g[e] = Blog[e]; return g; }, w.BLOG || (w.BLOG = {}));
+
+})(window, document);
+</script>
+
+<%# ======== busuanzi 访问统计 ======== %>
+<% if (site.customConfig.showVisitCounter) { %>
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+<% } %>
+
+<%# ======== MathJax 数学公式 ======== %>
+<% if (site.customConfig.mathjax) { %>
+<script>
+(function() {
+  var content = document.querySelector('.post-content');
+  if (!content || content.querySelector('.katex, .MathJax') || !/(^|[^\\])\$[^$\r\n]+\$|\\\(|\\\[/.test(content.textContent)) {
+    return;
+  }
+  window.MathJax = {
+    AuthorInit: function() {
+      MathJax.Hub.Config({
+        tex2jax: {
+          inlineMath: [ ['$','$'], ["\\(","\\)"] ],
+          processEscapes: true,
+          skipTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+        }
+      });
+      MathJax.Hub.Queue(function() {
+        var all = MathJax.Hub.getAllJax(), i;
+        for (i = 0; i < all.length; i += 1) {
+          all[i].SourceElement().parentNode.className += ' has-jax';
+        }
+      });
+    }
+  };
+  var script = document.createElement('script');
+  script.async = true;
+  script.src = 'https://cdn.bootcss.com/mathjax/2.7.0/MathJax.js?config=TeX-MML-AM_CHTML';
+  document.body.appendChild(script);
+})();
+</script>
+<% } %>
+
+<%# ======== Dynamic Title 动态标题 ======== %>
+<% if (site.customConfig.dynamicTitle) { %>
+<script>
+(function() {
+  var OriginTitle = document.title, titleTime;
+  document.addEventListener('visibilitychange', function() {
+    if (document.hidden) {
+      document.title = '<%- site.customConfig.dynamicTitleLeave %>';
+      clearTimeout(titleTime);
+    } else {
+      document.title = '<%- site.customConfig.dynamicTitleNormal %>';
+      titleTime = setTimeout(function() {
+        document.title = OriginTitle;
+      }, 2000);
+    }
+  });
+})();
+</script>
+<% } %>
+
+<%# 自定义 JS 注入 %>
+<% if (site.customConfig.customJS) { %>
+<script><%- site.customConfig.customJS %></script>
+<% } %>
